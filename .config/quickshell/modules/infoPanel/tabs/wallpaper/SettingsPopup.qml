@@ -54,7 +54,7 @@ DismissablePopup {
 
         Text {
             Layout.fillWidth: true
-            text: (root.slideshow ? Wallpaper.directory : Wallpaper.currentWallpaper).replace(/^\/home\/[^\/]+/, "~")
+            text: (root.slideshow ? Wallpaper.directory + (Settings.wallpaper.rotateFolder ? "/" + Settings.wallpaper.rotateFolder : "") : Wallpaper.currentWallpaper).replace(/^\/home\/[^\/]+/, "~")
             color: Colors.md3.on_surface_variant
             font.pixelSize: 12
             elide: Text.ElideLeft

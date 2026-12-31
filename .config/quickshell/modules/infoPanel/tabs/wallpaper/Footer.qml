@@ -2,26 +2,22 @@ import QtQuick
 import qs.config
 import qs.widgets
 
-// Left: current wallpaper filename + icon. Center: pagination (prev arrow /
-// current-total display / next arrow). Right: the gear that opens this tab's
-// own settings. Pure display + input relay — page state itself is owned by
-// WallpaperGrid, and the popup by WallpaperTab (which needs the button as an
-// anchor, hence the alias).
+// Left: current wallpaper filename + icon. Right: how many pictures there are,
+// and the gear that opens this tab's own settings. The popup itself is owned by
+// WallpaperTab, which needs the button as an anchor, hence the alias.
 Item {
     id: root
 
     property string currentWallpaperPath: ""
     readonly property string currentWallpaperName: currentWallpaperPath ? currentWallpaperPath.substring(currentWallpaperPath.lastIndexOf("/") + 1) : "No wallpaper set"
 
-    property int currentPage: 0
-    property int totalPages: 1
+    // Pictures in the open folder, or found.
+    property int count: 0
 
     // The popup lives in WallpaperTab but hangs off this button.
     readonly property alias settingsButton: gear
     property bool settingsOpen: false
 
-    signal prevRequested
-    signal nextRequested
     signal settingsRequested
 
     Row {
@@ -45,64 +41,12 @@ Item {
         }
     }
 
-    Row {
-        anchors.centerIn: parent
+    Text {
+        anchors.right: gear.left
+        anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 12
-
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 24
-            height: 24
-            radius: 12
-            color: mousePrev.containsMouse && root.currentPage > 0 ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-
-            Text {
-                anchors.centerIn: parent
-                text: "<"
-                color: root.currentPage > 0 ? Colors.md3.on_surface : Colors.md3.on_surface_variant
-            }
-
-            MouseArea {
-                id: mousePrev
-                anchors.fill: parent
-                hoverEnabled: true
-                enabled: root.currentPage > 0
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-
-                onClicked: root.prevRequested()
-            }
-        }
-
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: (root.currentPage + 1) + " / " + root.totalPages
-            color: Colors.md3.on_surface
-        }
-
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 24
-            height: 24
-            radius: 12
-            color: mouseNext.containsMouse && root.currentPage < root.totalPages - 1 ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-
-            Text {
-                anchors.centerIn: parent
-                text: ">"
-                color: root.currentPage < root.totalPages - 1 ? Colors.md3.on_surface : Colors.md3.on_surface_variant
-            }
-
-            MouseArea {
-                id: mouseNext
-                anchors.fill: parent
-                hoverEnabled: true
-                enabled: root.currentPage < root.totalPages - 1
-                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-
-                onClicked: root.nextRequested()
-            }
-        }
+        text: Strings.tr("wall.count").arg(root.count)
+        color: Colors.md3.on_surface_variant
     }
 
     Gloss {

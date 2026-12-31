@@ -43,11 +43,12 @@ mkdir -p "$THIS_DIR"
 # locate the picked file's index and keep the carousel in sync for any
 # later -f/-b call.
 mapfile -t FILES < <(find "$DIR" -maxdepth 1 -type f \
-    ! -name ".carousel_state" | sort)
+    -iregex '.*\.\(png\|jpe?g\|webp\|bmp\)' | sort)
 
 FILE_AMOUNT=${#FILES[@]}
 
-if [ "$FILE_AMOUNT" -eq 0 ]; then
+# A picked file may live in a subfolder of a directory with none of its own.
+if [ "$FILE_AMOUNT" -eq 0 ] && [ -z "$EXPLICIT_FILE" ]; then
     echo "No files found in $DIR"
     exit 1
 fi
@@ -91,6 +92,7 @@ mkdir -p "$(dirname "$WALLPAPER_STATE")"
 printf '$current_wallpaper = %s\n' "$FILE" > "$WALLPAPER_STATE"
 
 # Update index for next time
+[ "$FILE_AMOUNT" -gt 0 ] || exit 0
 if [ "$DIRECTION" = "forward" ]; then
     NEXT_INDEX=$(( (INDEX + 1) % FILE_AMOUNT ))
 else

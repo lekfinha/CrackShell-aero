@@ -78,8 +78,20 @@ Singleton {
     readonly property int defaultPanelHeight: 420
 
     readonly property var currentTab: tabModel[currentIndex] ?? ({})
-    readonly property int panelWidth: skinSize?.width ?? currentTab.width ?? defaultPanelWidth
-    readonly property int panelHeight: skinSize?.height ?? currentTab.height ?? defaultPanelHeight
+    readonly property int panelWidth: size?.width ?? currentTab.width ?? defaultPanelWidth
+    readonly property int panelHeight: size?.height ?? currentTab.height ?? defaultPanelHeight
+
+    // The tabs that aren't one size: a skin's is its art's, and the wallpaper
+    // tab's is whatever its edges were dragged to.
+    readonly property var size: currentTab.id === "wallpaper" ? clampSize(dragSize ?? Qt.size(Settings.wallpaper.panelWidth, Settings.wallpaper.panelHeight)) : skinSize
+    readonly property bool resizable: currentTab.id === "wallpaper"
+    // While an edge is being dragged; written to the settings on release.
+    property var dragSize: null
+
+    function clampSize(wanted) {
+        const screen = popup.screen;
+        return Qt.size(Math.max(defaultPanelWidth, Math.min(wanted.width, (screen?.width ?? 1920) - 40)), Math.max(defaultPanelHeight, Math.min(wanted.height, (screen?.height ?? 1080) - Settings.barExtent - 40)));
+    }
 
     // A skin's drawers and windows need somewhere to go. Each skin says how
     // big its art is right now, in its own pixels, and how much to enlarge
@@ -218,6 +230,7 @@ Singleton {
             // So switching to (or away from) a tab that asks for its own
             // size grows the card instead of snapping it.
             Behavior on width {
+                enabled: root.dragSize === null
                 NumberAnimation {
                     duration: 160
                     easing.type: Easing.OutCubic
@@ -225,6 +238,7 @@ Singleton {
             }
 
             Behavior on height {
+                enabled: root.dragSize === null
                 NumberAnimation {
                     duration: 160
                     easing.type: Easing.OutCubic
@@ -238,6 +252,48 @@ Singleton {
                 sequence: "F11"
                 enabled: root.panelOpen && root.tabModel[root.currentIndex]?.id === "media" && mediaTab.overlay === ""
                 onActivated: mediaTab.overlay = "visualizer"
+            }
+
+            // The edges, to drag. The panel stays centred, so a side moves
+            // twice what the pointer does and both sides grow alike. The edge
+            // against the bar doesn't move.
+            Repeater {
+                // side: -1 left, 1 right. far: the edge away from the bar.
+                model: [[-1, false], [1, false], [0, true], [-1, true], [1, true]]
+
+                delegate: MouseArea {
+                    required property var modelData
+                    readonly property int side: modelData[0]
+                    readonly property bool far: modelData[1]
+                    property point from
+                    property size start
+
+                    z: 1
+                    visible: root.resizable
+                    x: side < 0 ? -8 : side > 0 ? parent.width - 4 : 0
+                    y: !far ? 0 : Settings.barAtBottom ? -8 : parent.height - 4
+                    width: side === 0 ? parent.width : 12
+                    height: far ? 12 : parent.height
+                    cursorShape: !far ? Qt.SizeHorCursor : side === 0 ? Qt.SizeVerCursor : (side > 0) !== Settings.barAtBottom ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor
+                    preventStealing: true
+
+                    onPressed: mouse => {
+                        from = mapToItem(null, mouse.x, mouse.y);
+                        start = Qt.size(root.panelWidth, root.panelHeight);
+                    }
+                    onPositionChanged: mouse => {
+                        const at = mapToItem(null, mouse.x, mouse.y);
+                        root.dragSize = root.clampSize(Qt.size(start.width + 2 * side * (at.x - from.x), start.height + (far ? (Settings.barAtBottom ? from.y - at.y : at.y - from.y) : 0)));
+                    }
+                    onReleased: {
+                        if (!root.dragSize)
+                            return;
+                        Settings.wallpaper.panelWidth = root.dragSize.width;
+                        Settings.wallpaper.panelHeight = root.dragSize.height;
+                        root.dragSize = null;
+                    }
+                    onCanceled: root.dragSize = null
+                }
             }
 
             ColumnLayout {

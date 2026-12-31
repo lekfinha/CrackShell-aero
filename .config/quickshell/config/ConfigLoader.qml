@@ -242,6 +242,9 @@ Singleton {
 
                 // The bar's: "text", or either of the digital ones.
                 property string barClock: "text"
+
+                // Its LED's colour: "green", "wallpaper" or "contrast".
+                property string barClockColor: "green"
                 property string calendarPanel: "date-v6"
                 property string nfsGauge: "stock"
                 property string dashboard: "classic"
@@ -356,9 +359,18 @@ Singleton {
             }
 
             property JsonObject wallpaper: JsonObject {
+                // Size of the panel on the wallpaper tab, as its edges were
+                // dragged.
+                property int panelWidth: 960
+                property int panelHeight: 560
+
                 // Whether general.wallpaperDir is shown as a slideshow, or
                 // the wallpaper stays the one that was picked.
                 property bool slideshow: true
+
+                // The subfolder it stays in, relative to wallpaperDir; ""
+                // goes through all of them.
+                property string rotateFolder: ""
 
                 // Seconds between automatic wallpaper changes.
                 property int rotateSeconds: 10

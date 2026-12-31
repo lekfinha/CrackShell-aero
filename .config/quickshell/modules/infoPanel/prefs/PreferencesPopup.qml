@@ -192,6 +192,21 @@ DismissablePopup {
         }
 
         Field {
+            visible: Skins.barClock === "dseg7"
+            label: Strings.tr("prefs.barClockColor")
+
+            Dropdown {
+                Layout.fillWidth: true
+                options: ["green", "wallpaper", "contrast"].map(id => ({
+                            value: id,
+                            label: Strings.tr("barClockColor." + id)
+                        }))
+                value: Settings.skins.barClockColor
+                onSelected: newValue => Settings.skins.barClockColor = newValue
+            }
+        }
+
+        Field {
             visible: Skins.has("gadgets")
             label: Strings.tr("prefs.tools")
 

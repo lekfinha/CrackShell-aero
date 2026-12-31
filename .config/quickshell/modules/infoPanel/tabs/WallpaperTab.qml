@@ -7,8 +7,7 @@ import qs.modules.infoPanel
 // sizing/positioning AND wiring between the sections (unlike a pure layout
 // file like About's) since it's the natural place for state that's shared
 // across siblings — selection needs to reach both the grid (highlight) and
-// the search bar (enable Apply), and pagination needs to reach both the
-// grid (owns the math) and the footer (displays/drives it).
+// the search bar (enable Apply).
 Item {
     id: root
 
@@ -24,6 +23,11 @@ Item {
     // pressed and WallpaperService round-trips through matugen — Colors.qml
     // picks that up on its own via its FileView watch.
     property string selectedWallpaper: Services.Wallpaper.currentWallpaper
+
+    // A picture chosen here stays: the slideshow would replace it in seconds.
+    function apply() {
+        Services.Wallpaper.picked(root.selectedWallpaper, false);
+    }
 
     // Hands keyboard focus to the grid whenever this tab becomes the
     // active one, so arrow keys work immediately without a click first.
@@ -55,12 +59,12 @@ Item {
             width: parent.width
             height: root.searchBarHeight
 
-            canApply: root.selectedWallpaper !== "" && root.selectedWallpaper !== Services.Wallpaper.currentWallpaper
+            canApply: root.selectedWallpaper !== "" && !grid.isFolder(root.selectedWallpaper) && root.selectedWallpaper !== Services.Wallpaper.currentWallpaper
 
             onSearchTextChanged: grid.filterText = searchText
-            onOpenFolderRequested: Services.Wallpaper.openFolder()
+            onOpenFolderRequested: Services.Wallpaper.openFolder(grid.folder)
             onRefreshRequested: Services.Wallpaper.refresh()
-            onApplyRequested: Services.Wallpaper.applyWallpaper(root.selectedWallpaper)
+            onApplyRequested: root.apply()
         }
 
         Wallpaper.Grid {
@@ -71,6 +75,7 @@ Item {
             selectedWallpaper: root.selectedWallpaper
 
             onWallpaperSelected: path => root.selectedWallpaper = path
+            onApplyRequested: root.apply()
         }
 
         Wallpaper.Footer {
@@ -80,12 +85,9 @@ Item {
             height: root.footerHeight
 
             currentWallpaperPath: Services.Wallpaper.currentWallpaper
-            currentPage: grid.currentPage
-            totalPages: grid.totalPages
+            count: grid.pictureCount
             settingsOpen: settings.open
 
-            onPrevRequested: grid.prevPage()
-            onNextRequested: grid.nextPage()
             onSettingsRequested: settings.open = !settings.open
         }
     }

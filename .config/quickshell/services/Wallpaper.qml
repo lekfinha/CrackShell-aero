@@ -75,8 +75,8 @@ Singleton {
         }
     }
 
-    function openFolder() {
-        Quickshell.execDetached(["xdg-open", root.directory]);
+    function openFolder(relative) {
+        Quickshell.execDetached(["xdg-open", root.directory + "/" + (relative ?? "")]);
     }
 
     // One picture that stays, or a folder to go through. Asked for from here
@@ -95,10 +95,37 @@ Singleton {
         if (!path)
             return;
         Settings.wallpaper.slideshow = folder;
-        if (folder)
-            Settings.general.wallpaperDir = path;
-        else
+        if (!folder)
             root.applyWallpaper(path);
+        else if (path.startsWith(root.directory.replace(/\/+$/, "") + "/"))
+            // One of ours: the others stay in reach.
+            root.rotateIn(root.relativePath(path));
+        else {
+            Settings.wallpaper.rotateFolder = "";
+            Settings.general.wallpaperDir = path;
+        }
+    }
+
+    // What the slideshow goes through. A folder that is gone means all of them.
+    readonly property var rotation: {
+        const folder = Settings.wallpaper.rotateFolder;
+        const inside = folder ? root.wallpapers.filter(path => root.relativePath(path).startsWith(folder + "/")) : [];
+        return inside.length > 0 ? inside : root.wallpapers;
+    }
+
+    // Starts the slideshow in a folder ("" for everything), with a picture of
+    // it right away.
+    function rotateIn(folder) {
+        Settings.wallpaper.rotateFolder = folder;
+        Settings.wallpaper.slideshow = true;
+        rotationTimer.restart();
+        root.rotate(true);
+    }
+
+    function rotate(recolor) {
+        const list = root.rotation;
+        if (list.length > 0)
+            root.applyWallpaper(list[Math.floor(Math.random() * list.length)], recolor);
     }
 
     Process {
@@ -125,7 +152,7 @@ Singleton {
         Quickshell.execDetached(args);
     }
 
-    // Random rotation, picking from the already-scanned list.
+    // Random rotation, picking from `rotation`.
     //
     // Only every Nth one re-themes: matugen rewrites every app's colors and,
     // because one of its outputs is a file Hyprland sources, also triggers a
@@ -136,13 +163,13 @@ Singleton {
     property int _rotationCount: 0
 
     Timer {
+        id: rotationTimer
         interval: Math.max(1, Settings.wallpaper.rotateSeconds ?? 10) * 1000
         running: root.count > 0 && (Settings.wallpaper.slideshow ?? true)
         repeat: true
         onTriggered: {
             root._rotationCount += 1;
-            const recolor = root._rotationCount % root.recolorEvery === 0;
-            root.applyWallpaper(root.wallpapers[Math.floor(Math.random() * root.count)], recolor);
+            root.rotate(root._rotationCount % root.recolorEvery === 0);
         }
     }
 }

@@ -63,6 +63,7 @@ BarButtonBase {
 
         LedClock {
             fill: 0.6
+            tint: Settings.skins.barClockColor
         }
     }
 }
