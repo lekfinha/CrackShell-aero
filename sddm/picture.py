@@ -9,7 +9,9 @@ photo = os.path.expanduser(general.get("profilePicture") or "")
 if not os.path.isfile(photo):
     sys.exit("sin foto")
 data = json.load(open(f"{frames}/frames.json", encoding="utf8"))
-name = general.get("profileFrame", "")
+name = general.get("profileFrame") or "none"
+if name != "none" and not os.path.isfile(f"{frames}/{name}.png"):
+    name = "crackshell"
 size, hole = data["canvas"], data["frames"].get(name)
 box = hole or dict(x=20, y=20, w=size - 40, h=size - 40)
 x, y, w, h = (round(box[k]) for k in "xywh")

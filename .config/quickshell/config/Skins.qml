@@ -133,9 +133,10 @@ Singleton {
     readonly property int frameCanvas: root._frames.canvas ?? 190
 
     // "none" first so the picker can offer going back to an unframed photo.
-    readonly property var profileFrames: ["none"].concat(Object.keys(root._frames.frames ?? ({})))
+    readonly property var profileFrames: root.has("frames") ? ["none"].concat(Object.keys(root._frames.frames ?? ({}))) : ["none", "crackshell"]
 
-    readonly property string profileFrame: _pick(profileFrames, Settings.general.profileFrame)
+    // Without tekwiz's set, the one drawn for this project stands in.
+    readonly property string profileFrame: profileFrames.includes(Settings.general.profileFrame) ? Settings.general.profileFrame : "crackshell"
 
     // { x, y, w, h } in canvas units, or null for "none" / an unknown name.
     function frameWindow(name) {

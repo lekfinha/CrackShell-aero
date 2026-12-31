@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 190 190" width="380" height="380">
+  <!-- CrackShell Aero's own picture frame, drawn from scratch. CC0: use it for anything.
+       The photo shows through the hole: 126x126 at 32,32 on a 190x190 canvas. -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fbff"/><stop offset=".47" stop-color="#cfdde8"/><stop offset=".5" stop-color="#9db4c6"/><stop offset="1" stop-color="#c3dcee"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7486"/><stop offset="1" stop-color="#24425a"/></linearGradient>
+    <radialGradient id="low" cx=".5" cy="1.04" r=".6"><stop offset="0" stop-color="#5fd0ff" stop-opacity=".95"/><stop offset="1" stop-color="#5fd0ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="veil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+    <filter id="shade" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+    <path id="ring" fill-rule="evenodd" d="M34 22Q95 17 156 22Q167 23 168 34Q173 95 168 156Q167 167 156 168Q95 173 34 168Q23 167 22 156Q17 95 22 34Q23 23 34 22ZM36 32Q32 32 32 36V154Q32 158 36 158H154Q158 158 158 154V36Q158 32 154 32Z"/>
+    <clipPath id="glass"><rect x="32" y="32" width="126" height="126" rx="4"/></clipPath>
+  </defs>
+  <use xlink:href="#ring" fill="#000" opacity=".6" filter="url(#shade)" transform="translate(0 2.5)"/>
+  <use xlink:href="#ring" fill="url(#body)"/>
+  <use xlink:href="#ring" fill="url(#low)"/>
+  <path d="M34 23.6Q95 18.6 156 23.6Q165.400 24.600 166.400 34Q171.400 95 166.400 156Q165.400 165.400 156 166.400Q95 171.400 34 166.400Q24.600 165.400 23.600 156Q18.600 95 23.600 34Q24.600 24.600 34 23.600Z" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.200"/>
+  <use xlink:href="#ring" fill="none" stroke="url(#edge)" stroke-width="1"/>
+  <rect x="30.800" y="30.800" width="128.400" height="128.400" rx="5" fill="none" stroke="#fff" stroke-opacity=".6"/>
+  <g clip-path="url(#glass)"><path d="M32 32H158V78Q95 104 32 86Z" fill="url(#veil)"/><path d="M158 60V158H70Z" fill="#fff" opacity=".07"/></g>
+</svg>

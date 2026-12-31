@@ -56,7 +56,8 @@ def slug(name):
 src = Path(sys.argv[1])
 dst = Path(__file__).parent
 
-frames = {}
+# Ours (crackshell.svg) is always there, whatever gets imported.
+frames = {"crackshell": {"x": 32, "y": 32, "w": 126, "h": 126}}
 for f in sorted(src.glob("*.png")):
     img = Image.open(f).convert("RGBA")
     if img.size != (CANVAS, CANVAS):

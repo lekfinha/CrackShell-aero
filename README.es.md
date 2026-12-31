@@ -306,6 +306,6 @@ Basado en [CrackShell](https://github.com/CaldeCrack/CrackShell), de CaldeCrack,
 
 CrackShell agradece a [Noctalia](https://github.com/noctalia-dev/noctalia-shell), [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), [Caelestia](https://github.com/caelestia-dots/shell), [dots-hyprland](https://github.com/end-4/dots-hyprland) y [Marble Shell](https://github.com/vladimir-kraus/marble-shell), y a los iconos de [Lucide](https://lucide.dev/icons/) y [Tabler](https://tabler.io/icons).
 
-El fondo por defecto es [el lago Del Toro y el macizo del Paine, en la Patagonia chilena](https://commons.wikimedia.org/wiki/File:Mountains_by_a_large_lake_%28Unsplash%29.jpg), de Peter Winckler ([CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.es)). La foto de perfil por defecto se dibujó para este proyecto y es [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.es).
+Los fondos son paisajes de Chile con licencia libre, y la foto de perfil por defecto y su marco de vidrio se dibujaron para este proyecto: mira los [créditos de las imágenes](CREDITS.md).
 
 El arte que baja el instalador es de sus autores (Microsoft y quienes hicieron cada skin y cada gadget) y no lo cubre esa licencia.

@@ -309,6 +309,6 @@ Based on [CrackShell](https://github.com/CaldeCrack/CrackShell), by CaldeCrack, 
 
 CrackShell thanks [Noctalia](https://github.com/noctalia-dev/noctalia-shell), [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), [Caelestia](https://github.com/caelestia-dots/shell), [dots-hyprland](https://github.com/end-4/dots-hyprland) and [Marble Shell](https://github.com/vladimir-kraus/marble-shell), and the [Lucide](https://lucide.dev/icons/) and [Tabler](https://tabler.io/icons) icons.
 
-The default wallpaper is [Lago del Toro and the Paine massif, in Chilean Patagonia](https://commons.wikimedia.org/wiki/File:Mountains_by_a_large_lake_%28Unsplash%29.jpg), by Peter Winckler ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The default profile picture was drawn for this project and is [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+The wallpapers are landscapes of Chile under free licenses, and the default profile picture and its glass frame were drawn for this project: see the [picture credits](CREDITS.md).
 
 The art the installer downloads belongs to its authors (Microsoft and whoever made each skin and gadget) and is not covered by that license.
