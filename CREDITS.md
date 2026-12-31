@@ -15,6 +15,11 @@ Landscapes of Chile, in `.config/shared-assets/wallpapers/`, all from Wikimedia 
 | `paine-amanecer.jpg` | [Paine massif at sunrise](https://commons.wikimedia.org/wiki/File:Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg) | Pedro Szekely | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 | `paine-caballos.jpg` | [Horses by the Paine massif](https://commons.wikimedia.org/wiki/File:Caballos_ante_los_Cuernos_del_Paine,_Parque_Nacional_Torres_del_Paine,_Chile1.jpg) | Diego Delso, delso.photo | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `cuernos-notros.jpg` | [Cuernos del Paine and Chilean firebush](https://commons.wikimedia.org/wiki/File:Cuernos_del_Paine,_Parque_Nacional_Torres_del_Paine,_Chile1.jpg) | Diego Delso, delso.photo | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `conguillio-llaima.jpg` | [Conguillío lake and Llaima volcano](https://commons.wikimedia.org/wiki/File:Lago_Conguillio_y_Volc%C3%A1n_Llaima.jpg) | Valgarri | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `capilla-de-marmol.jpg` | [Marble Chapel, General Carrera Lake](https://commons.wikimedia.org/wiki/File:Capilla_de_Marmol_-_Patagonia_%289224983868%29.jpg) | Gabriel Urrutia Galaz | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| `lago-pehoe.jpg` | [Pehoé Lake and the Cuernos del Paine](https://commons.wikimedia.org/wiki/File:Cuernos_del_Paine,_Parque_Nacional_Torres_del_Paine,_Chile6.jpg) | Diego Delso, delso.photo | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `valle-de-la-luna.jpg` | [Valle de la Luna, Atacama](https://commons.wikimedia.org/wiki/File:Anfiteatro,_Valle_de_la_Luna,_San_Pedro_de_Atacama,_Chile,_2016-02-01,_DD_153.JPG) | Diego Delso, delso.photo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `volcan-osorno-nubes.jpg` | [Osorno volcano above the clouds](https://commons.wikimedia.org/wiki/File:Volcan_Osorno_Chile.jpg) | AlexBello19 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 ## Drawn for this project
 
