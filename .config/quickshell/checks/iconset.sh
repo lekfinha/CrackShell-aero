@@ -9,7 +9,7 @@ done
 for f in $(grep -oE '"(windows|media/aero)/[^"]+\.png"' config/IconSet.qml | tr -d '"'); do
     [ -f "assets/icons/$f" ] || { echo "windows: $f"; bad=1; }
 done
-for f in $(grep -rhoE '"(actions|battery|bluetooth|common|display|hardware|media|network|notifications|power|search)/[a-z0-9-]+"' --include=*.qml --exclude=IconSet.qml . | tr -d '"' | sort -u); do
+for f in $(grep -rhoE '"(actions|battery|bluetooth|common|display|hardware|media|network|notifications|power|search)/[a-z0-9-]+"' --include=*.qml --exclude=IconSet.qml . | grep -v '^"media/aero"' | tr -d '"' | sort -u); do
     [ -f "assets/icons/$f.svg" ] || { echo "bundled: $f"; bad=1; }
     grep -q "\"$f\":" config/IconSet.qml || echo "still flat: $f"
 done

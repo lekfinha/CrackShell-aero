@@ -1,82 +1,128 @@
 <div align="center">
 
-<img src="./assets/logo.png" alt="Logo: un huevo trizado" width="140" />
+<img src="./assets/logo.png" alt="Logo: a cracked egg" width="140" />
 
 # CrackShell Aero
 
-Barra, paneles, lanzador, notificaciones y centro de control para [Hyprland](https://hyprland.org), con el aspecto Frutiger Aero de Windows 7. Hecho en [Quickshell](https://quickshell.org); los colores salen del fondo de pantalla.
+Bar, panels, launcher, notifications and control center for [Hyprland](https://hyprland.org), with the Frutiger Aero look of Windows 7. Built with [Quickshell](https://quickshell.org); the colors come from your wallpaper.
 
-<img src="./assets/captura.jpg" alt="El panel de fecha y hora sobre un fondo de Windows 7" width="900" />
+<img src="./assets/captura.jpg" alt="The date and time panel over a Windows 7 wallpaper" width="900" />
 
 </div>
 
 > [!NOTE]
-> Las capturas son con el [paquete de arte](#el-paquete-de-arte), que va aparte. Sin él la shell funciona igual, con iconos y sonidos libres y relojes dibujados.
+> The screenshots use [Windows 7 art](#the-windows-7-art) that isn't in this repository: the installer offers to download most of it from its original sites. Without it the shell works just the same, with free icons and sounds.
 
-**Ir a:** [Qué trae](#qué-trae) · [Instalar](#instalar) · [Paquete de arte](#el-paquete-de-arte) · [Tu propio Hyprland](#con-tu-propio-hyprland) · [Primeros pasos](#primeros-pasos) · [Atajos](#atajos) · [Actualizar](#actualizar) · [Problemas](#si-algo-falla) · [Desinstalar](#desinstalar)
+**English** · [Español](README.es.md)
 
-## Qué trae
+**Go to:** [Features](#features) · [Install](#install) · [Windows 7 art](#the-windows-7-art) · [MilkDrop and Dolphin icons](#milkdrop-and-the-dolphin-icons) · [Your own Hyprland](#with-your-own-hyprland) · [First steps](#first-steps) · [Shortcuts](#shortcuts) · [Update](#update) · [Troubleshooting](#troubleshooting) · [Uninstall](#uninstall)
+
+## Features
 
 | | |
 | --- | --- |
-| <img src="./assets/musica.jpg" alt="El reproductor con la skin Headspace" /><br>**Música** con skins de reproductores clásicos, MilkDrop, ecualizador y letras | <img src="./assets/lanzador.jpg" alt="El lanzador de aplicaciones" /><br>**Lanzador** que también calcula y busca archivos y atajos |
-| <img src="./assets/atajos.jpg" alt="La hoja de atajos" /><br>**Hoja de atajos** siempre a mano, con `SUPER + ENTER` | <img src="./assets/inicio-de-sesion.jpg" alt="El inicio de sesión de Windows 7" /><br>**Inicio de sesión** con tu foto y un fondo distinto cada vez |
+| <img src="./assets/musica.jpg" alt="The player with the Headspace skin" /><br>**Music** with classic player skins, MilkDrop, equalizer and lyrics | <img src="./assets/lanzador.jpg" alt="The application launcher" /><br>**Launcher** that also calculates and finds files and shortcuts |
+| <img src="./assets/atajos.jpg" alt="The shortcut sheet" /><br>**Shortcut sheet** always at hand, with `SUPER + ENTER` | <img src="./assets/inicio-de-sesion.jpg" alt="The Windows 7 login screen" /><br>**Login screen** with your picture and a different background every time |
 
-- **Barra y paneles:** fecha y calendario (también uno chileno, con santoral y feriados), clima, notificaciones, noticias, Wi-Fi, Bluetooth, volumen y brillo.
-- **Medidores:** uso de CPU, memoria, disco, GPU y red, y un administrador de tareas propio.
-- **Herramientas:** calculadora, conversores, portapapeles, emojis, captura, grabación, lectura de texto en pantalla, códigos QR, pomodoro, transcripción de YouTube y Setlist, que crea listas de Tidal.
-- **Espacios de trabajo** en carrusel o en mosaico, cada uno por separado.
-- **Aspecto:** marcos de vidrio que toman el color del fondo, y skins para relojes, medidores y herramientas.
+- **Bar and panels:** date and calendar (including a Chilean one, with saints' days and holidays), weather, notifications, news, Wi-Fi, Bluetooth, volume and brightness.
+- **Gauges:** CPU, memory, disk, GPU and network usage, and a task manager of its own.
+- **Tools:** calculator, converters, clipboard, emoji, screenshots, screen recording, on-screen text recognition, QR codes, pomodoro, YouTube transcription, and Setlist, which builds Tidal playlists.
+- **Workspaces** as a carousel or a mosaic, each one on its own.
+- **Look:** glass frames tinted by the wallpaper, and skins for clocks, gauges and tools.
 
-La shell está en español y en inglés.
+The shell comes in English and Spanish.
 
-## Instalar
+## Install
 
-Hace falta un **Hyprland reciente**, de los que se configuran en Lua (probado con el 0.57), y un usuario con `sudo`.
+### Before you start
+
+- **Arch Linux** or a derivative, already installed and up to date. A minimal install without a desktop is fine: the installer adds Hyprland and everything else. On other distributions, [read this first](#distributions).
+- A **normal user with `sudo`**. Don't run the installer as root.
+- An **internet connection** and about **5 GB of free disk space** on a minimal system; much less if you already have a desktop.
+- **Hyprland 0.57 or later**, the kind that is configured in Lua. Arch's repositories have it.
+
+If you already use Hyprland and like your setup, choose `shell` when asked: your configuration stays as it is.
+
+### Step by step
+
+**1. Open a terminal and get the shell:**
 
 ```bash
+sudo pacman -Syu --needed git
 git clone https://github.com/lekfinha/crackshell-aero.git ~/dotfiles
+```
+
+**2. Run the installer** and answer its questions. Pressing Enter accepts the suggested answer, shown in brackets:
+
+```bash
 bash ~/dotfiles/install.sh
 ```
 
-La carpeta puede ser otra, pero tiene que quedarse donde esté: la instalación son enlaces hacia ella. Lo primero que pregunta es cuánto instalar:
+**3. Log out** and choose Hyprland on the login screen. If you don't have a login screen, type `start-hyprland` in the console.
 
-| | `completo` | `shell` |
+**4. You're in.** `SUPER` is the Windows key: `SUPER + SPACE` opens the launcher, `SUPER + T` a terminal, and `SUPER + ENTER` the list of shortcuts. Continue with the [first steps](#first-steps).
+
+If something stops halfway, run the installer again: it picks up where it left off. See also [Troubleshooting](#troubleshooting).
+
+The folder can be a different one, but it has to stay where it is: the installation is made of links to it.
+
+> [!IMPORTANT]
+> The installer's messages are in Spanish. [This table](#what-the-installer-asks) explains each question; `s` (or `y`) means yes and `n` means no. The shell itself starts in English unless your system is in Spanish.
+
+### Full or shell only
+
+The first question is how much to install:
+
+| | `completo` (full) | `shell` (shell only) |
 | --- | --- | --- |
-| La shell, sus fuentes y sus iconos | Sí | Sí |
-| Configuración de Hyprland, kitty, nvim, yazi, colores de GTK y Qt | La de CrackShell | La tuya, sin tocar |
-| Qué queda por hacer | Cerrar la sesión y entrar eligiendo Hyprland | [Abrirla desde tu Hyprland](#con-tu-propio-hyprland) |
+| The shell, its fonts and its icons | Yes | Yes |
+| Hyprland, kitty, nvim and yazi configuration, GTK and Qt colors | CrackShell's | Yours, untouched |
+| What's left to do | Log out and log in choosing Hyprland | [Start it from your Hyprland](#with-your-own-hyprland) |
 
-Nada se borra: lo que ya hubiera en el lugar de un archivo queda en `~/crackshell-respaldo-<fecha>`.
+Nothing is deleted: whatever was in a file's place is kept in `~/crackshell-respaldo-<date>`.
 
-### En qué distribuciones
+### Distributions
 
-- **Arch y derivadas:** el instalador pone los paquetes. Es lo único probado.
-- **Otras:** revisa qué programas faltan y te los nombra, pero los instalas tú. Se detiene sólo si falta algo imprescindible: Hyprland, Quickshell, matugen, hyprpaper, git, Python, jq, zstd, curl y, para el completo, GNU Stow. También necesitas los iconos Oxygen y los módulos de Qt 6 `Qt5Compat` y `Multimedia`.
+- **Arch and derivatives:** the installer takes care of the packages. This is the only thing that has been tested.
+- **Others:** it checks which programs are missing and names them, but you install them. It only stops if something essential is missing: Hyprland, Quickshell, matugen, hyprpaper, git, Python, jq, zstd, curl and, for the full install, GNU Stow. You also need the Oxygen icons and the Qt 6 modules `Qt5Compat` and `Multimedia`.
 
-### El paquete de arte
+### The Windows 7 art
 
-Los iconos, sonidos, cursores y skins de Windows 7 y Windows Media Player, y los temas de GRUB, son de sus autores. Por eso no están en este repositorio: van en un archivo aparte, `crackshell-aero-pack.tar.zst`.
-
-Si lo tienes, déjalo **en Descargas o al lado de la carpeta de la shell** y ejecuta el instalador, antes o después: lo encuentra y lo pone solo. Si está en otra parte:
+The Windows 7 and Windows Media Player icons, sounds, cursors and skins, the gadgets and the GRUB themes belong to their authors, so they are not in this repository. The installer offers to **download them from the sites where they are published** (archive.org, win7gadgets.com, GitHub and the KDE Store) and checks that every file is the expected one. Whatever the shell uses cropped or retouched is rebuilt on your computer from those originals. If you say no, or if a site doesn't answer, that part uses its free version. To try again:
 
 ```bash
-PACK=/ruta/crackshell-aero-pack.tar.zst bash ~/dotfiles/install.sh
+bash ~/dotfiles/install.sh arte
 ```
 
-Usa sólo uno de alguien en quien confíes: también instala un programa, el motor de MilkDrop.
-
-| | Sin el paquete | Con el paquete |
+| | Without it | With it |
 | --- | --- | --- |
-| Iconos y sonidos | Oxygen, libres | También los de Windows 7 |
-| Reproductor | Carátula y barras de tiempo | Además Headspace, Cerulean, Half-Life 2 y otras skins, y los gatos Nyan |
-| Relojes, notas y medidores | Dibujados por la shell | Los gadgets de Windows 7 |
-| MilkDrop | Instalando `lactea-bin` desde AUR, con tus presets | Incluido |
-| GRUB e inicio de sesión | Como los tengas | Temas opcionales |
+| Icons, sounds and cursor | Oxygen and your system's | Windows 7's |
+| Player | Cover art and seek bars | Also Headspace, Cerulean, Half-Life 2, Goo, Need for Speed, Optik and Nature |
+| Clocks, notes and gauges | Drawn by the shell | Also Windows 7 gadgets |
+| GRUB and login screen | As you have them | Optional themes |
 
-### Con tu propio Hyprland
+Some things have to be downloaded by hand. For the first three, get the zip, leave it in your Downloads folder without renaming it, and run `install.sh arte` again:
 
-Si elegiste `shell`, agrega esto a tu configuración. En Lua:
+- **Nyan Cats:** the six built-in ones (Nyan Cat, Apple, Aurora, Black & White, Disco and Lovely) are at [nyancatcollection.com](https://nyancatcollection.com/). Any other zip from there that you leave in Downloads is imported too; to import just one, go to Media → gear → "Import a Nyan…".
+- **Frames for your picture:** ["Account User Frames"](https://www.deviantart.com/tekwiz/art/Account-User-Frames-184965948), by tekwiz, on DeviantArt. You need to sign in to download it.
+- **Need for Speed Most Wanted gauges:** the ["NFSMW HD Custom Gauges" v1.1](https://nfsmods.xyz/mod/1423) mod.
+- **Full pack:** if someone gave you `crackshell-aero-pack.tar.zst`, leave it in Downloads or next to the shell's folder before installing and it will be used instead. Make sure you trust them, because it also installs programs.
+
+### MilkDrop and the Dolphin icons
+
+The installer offers these two as well, and you can ask for them later:
+
+```bash
+bash ~/dotfiles/install.sh milkdrop   # the engine, over 14,500 presets and their textures (18 MB)
+bash ~/dotfiles/install.sh iconos     # the Windows 7 icon theme (190 MB; 520 MB once installed)
+```
+
+- **MilkDrop:** the presets are [projectM](https://github.com/projectM-visualizer)'s collections. The engine is [`lactea-bin`](https://aur.archlinux.org/packages/lactea-bin), from the AUR, installed with `paru` or `yay` if you have them, or with `makepkg`. On other distributions, download [lactea](https://github.com/M0Rf30/lactea/releases) and put it in your `PATH`. The visualization shows up in Media while something is playing.
+- **Icons:** this is [Win7SVG](https://store.kde.org/p/2094078), by blackysgate.de. The full install selects it for you; with the shell-only one, choose "CrackShell Aero" in your desktop's icon settings.
+
+### With your own Hyprland
+
+If you chose `shell`, add this to your configuration. In Lua:
 
 ```lua
 hl.on("hyprland.start", function()
@@ -92,7 +138,7 @@ hl.bind("SUPER + V", hl.dsp.exec_cmd("qs ipc call miscApps clipboard"))
 hl.bind("SUPER + TAB", hl.dsp.exec_cmd("qs ipc call workspaceOverlay toggle"))
 hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("qs ipc call power toggle"))
 
--- El desenfoque detrás del vidrio
+-- The blur behind the glass
 hl.layer_rule({
 	name = "blur-quickshell",
 	match = { namespace = "^quickshell(-private)?$" },
@@ -102,49 +148,54 @@ hl.layer_rule({
 })
 ```
 
-- Cierra antes otra barra o demonio de notificaciones que tengas, como Waybar o Dunst.
-- `qs ipc show` lista todo lo que se puede llamar. Los demás atajos están en `.config/hypr/config/keybinds/`.
-- La hoja de atajos muestra los de CrackShell, no los tuyos: se edita en `.config/quickshell/config/keybinds.json`.
-- La posición de las pantallas y el mapa de la tableta se guardan en `~/.config/hypr/config/`. Para que sobrevivan al reinicio, cárgalos con `pcall(require, "config.monitors-generated")` y `pcall(require, "config.tablet-generated")`.
+- First close any other bar or notification daemon you have, such as Waybar or Dunst.
+- `qs ipc show` lists everything that can be called. The rest of the shortcuts are in `.config/hypr/config/keybinds/`.
+- The shortcut sheet shows CrackShell's shortcuts, not yours: edit it in `.config/quickshell/config/keybinds.json`.
+- Monitor positions and the tablet mapping are saved in `~/.config/hypr/config/`. To keep them after a restart, load them with `pcall(require, "config.monitors-generated")` and `pcall(require, "config.tablet-generated")`.
 
-### Qué pregunta el instalador
+### What the installer asks
 
-| Pregunta | Qué responder |
+| Question | What to answer |
 | --- | --- |
-| Completo o sólo la shell | Ver la tabla de arriba. La próxima vez lo recuerda |
-| Paquetes de `pacman` | Revisar la lista y aceptar |
-| Fondo | Una **imagen** para dejarla fija, o una **carpeta** para que vayan cambiando |
-| Foto de perfil | La ruta de una imagen, o Enter |
-| Temas de GRUB (con el paquete de arte) | Si quieres que el menú de arranque cambie de tema en cada inicio. Antes guarda una copia de tu configuración |
-| Inicio de sesión (con el paquete de arte) | Si quieres el de Windows 7. Sólo aparece si usas SDDM |
+| `completo` or `shell` | See the table above. It remembers next time |
+| `pacman` packages | Review the list and accept |
+| Windows 7 art (*¿Bajarlo ahora de los sitios originales…?*) | Whether to download it from its original sites |
+| MilkDrop (*¿Poner MilkDrop?*) | Whether you want visualizations in the player |
+| Windows 7 icons (*¿Bajar el tema de iconos…?*) | Whether you want them in Dolphin and other programs too |
+| Keyboard (*Teclado*, full install only) | Your layout: `us`, `gb`, `es`, `de`… It suggests your system's. To change it later, edit `~/.config/hypr/state/keyboard` and log in again |
+| Wallpaper (*Fondo*) | An **image** to keep it fixed, or a **folder** to rotate through |
+| Profile picture (*Foto de perfil*) | The path to an image, or Enter |
+| GRUB themes (if you downloaded the art) | Whether the boot menu should change theme on every start. It backs up your configuration first |
+| Login screen (if you downloaded the art) | Whether you want the Windows 7 one. Only shown if you use SDDM |
 
-Se puede ejecutar de nuevo las veces que haga falta. Otras formas de usarlo:
+The art, MilkDrop and icons questions are asked only once. You can run it again as many times as you need. Other ways to use it:
 
 ```bash
-bash ~/dotfiles/install.sh -y       # sin preguntas, con las respuestas por defecto
-bash ~/dotfiles/install.sh shell    # sin preguntar cuánto; o completo
-bash ~/dotfiles/install.sh grub     # sólo los temas de GRUB
-bash ~/dotfiles/install.sh sddm     # sólo el inicio de sesión; repetir si cambias de foto
+bash ~/dotfiles/install.sh -y       # no questions, default answers
+bash ~/dotfiles/install.sh shell    # don't ask how much; or completo
+bash ~/dotfiles/install.sh grub     # only the GRUB themes
+bash ~/dotfiles/install.sh milkdrop # only the visualizations; or iconos, or arte
+bash ~/dotfiles/install.sh sddm     # only the login screen; run again if you change your picture
 ```
 
-### Si es un Arch recién instalado
+### On a fresh Arch install
 
-El instalador no enciende servicios, porque no sabe qué usa tu equipo. Los paneles de Wi-Fi y Bluetooth necesitan estos:
+The installer doesn't enable services, because it can't know what your computer uses. The Wi-Fi and Bluetooth panels need these:
 
 ```bash
 sudo systemctl enable --now bluetooth
-sudo systemctl enable --now NetworkManager   # sólo si no usas otro gestor de red
+sudo systemctl enable --now NetworkManager   # only if you don't use another network manager
 ```
 
-### Opcional: la terminal
+### Optional: the terminal
 
-`bat` reemplaza a `cat`, `lsd` a `ls`, y `atuin` busca en el historial con la flecha hacia arriba:
+`bat` replaces `cat`, `lsd` replaces `ls`, and `atuin` searches your history with the up arrow:
 
 ```bash
 sudo pacman -S --needed bat lsd atuin
 ```
 
-Y al final de `~/.bashrc`:
+And at the end of `~/.bashrc`:
 
 ```bash
 eval "$(atuin init bash)"
@@ -152,109 +203,110 @@ alias cat="bat"
 alias ls="lsd"
 ```
 
-## Primeros pasos
+## First steps
 
-1. **Preferencias**: abre el panel con `SUPER + W` y pulsa el botón de la esquina. Ahí están el idioma, la foto y su marco, el reloj y la posición de la barra, los sonidos, la transparencia de la terminal y la energía.
-2. **Fondo**: en la pestaña Fondo, el engranaje de abajo cambia entre imagen fija y presentación.
-3. **Clima**: escribe tu ciudad en la pestaña Clima.
-4. **Pantallas**: `SHIFT + F8` abre el administrador, si usas más de una.
-5. **Bloqueo y suspensión**: vienen en «Nunca». Se eligen en Preferencias → Opciones de energía.
-6. **Setlist** (listas de Tidal desde setlist.fm): la primera vez pide una clave gratuita de setlist.fm y autorizar Tidal en el navegador.
+1. **Preferences**: open the panel with `SUPER + W` and press the button in the corner. There you'll find the language, your picture and its frame, the clock and the bar position, sounds, terminal transparency and power options.
+2. **Wallpaper**: in the Wallpaper tab, the gear at the bottom switches between a fixed image and a slideshow.
+3. **Weather**: type your city in the Weather tab.
+4. **Monitors**: `SHIFT + F8` opens the manager, if you use more than one.
+5. **Lock and suspend**: they are set to "Never". Change them in Preferences → Power options.
+6. **Setlist** (Tidal playlists from setlist.fm): the first time, it asks for a free setlist.fm key and for you to authorize Tidal in the browser.
 
-## Atajos
+## Shortcuts
 
-`SUPER + ENTER` muestra la lista completa.
+`SUPER + ENTER` shows the full list.
 
-| Atajo | Qué hace |
+| Shortcut | What it does |
 | --- | --- |
-| `SUPER + ESPACIO` | Lanzador |
-| `SUPER + T` / `E` / `Z` | Terminal / archivos / navegador |
-| `SUPER + C` | Cerrar la ventana |
-| `SUPER + W` / `M` | Panel, en Fondo / en Música |
-| `SUPER + V` | Portapapeles |
-| `SUPER + N` | Notificaciones |
-| `SUPER + TAB` | Vista de los espacios de trabajo |
-| `SUPER + G` | Cambiar el espacio entre carrusel y mosaico |
-| `SUPER + L` | Bloquear |
-| `SUPER + ESC` | Apagar, reiniciar o cerrar sesión |
-| `CTRL + SHIFT + ESC` | Administrador de tareas |
-| `SUPER + Q` | Reiniciar la shell |
+| `SUPER + SPACE` | Launcher |
+| `SUPER + T` / `E` / `Z` | Terminal / files / browser |
+| `SUPER + C` | Close the window |
+| `SUPER + W` / `M` | Panel, on Wallpaper / on Media |
+| `SUPER + V` | Clipboard |
+| `SUPER + N` | Notifications |
+| `SUPER + TAB` | Workspace overview |
+| `SUPER + G` | Switch the workspace between carousel and mosaic |
+| `SUPER + L` | Lock |
+| `SUPER + ESC` | Shut down, restart or log out |
+| `CTRL + SHIFT + ESC` | Task manager |
+| `SUPER + Q` | Restart the shell |
 
-Son los de la instalación completa. Incluye la terminal (kitty) y los archivos (Dolphin), pero no el navegador: `SUPER + Z` abre Zen. Los programas de cada atajo se cambian en `~/.config/hypr/config/programs.lua`.
+These come with the full install. It includes the terminal (kitty) and the file manager (Dolphin), but not the browser, chat, office suite or volume mixer: until you install Zen, Vesktop, OnlyOffice and Pavucontrol, or choose your own, those shortcuts do nothing. Change the program behind each shortcut in `~/.config/hypr/config/programs.lua`.
 
-## Actualizar
+## Update
 
 ```bash
 bash ~/dotfiles/install.sh actualizar
 ```
 
-Guarda lo que hayas cambiado en la shell, baja lo nuevo, pone lo tuyo encima y enlaza lo que falte. Si cambiaron las mismas líneas, avisa en qué archivos y no toca nada. Si algo no se ve al terminar, reinicia la shell con `SUPER + Q`.
+It saves whatever you changed in the shell, downloads what's new, puts your changes on top and links anything missing. If the same lines changed, it tells you in which files and touches nothing. If something doesn't show up afterwards, restart the shell with `SUPER + Q`.
 
-### Varios equipos
+### Several computers
 
-Con un repositorio propio, el mismo comando también sube tus cambios, y así los equipos quedan iguales. Que sea **privado** si le vas a poner el paquete de arte:
+With a repository of your own, the same command also uploads your changes, so your computers stay in sync. Make it **private** if you are going to put the art in it:
 
 ```bash
-git -C ~/dotfiles remote set-url origin git@github.com:TU_USUARIO/TU_REPO.git
+git -C ~/dotfiles remote set-url origin git@github.com:YOUR_USER/YOUR_REPO.git
 ```
 
-Para llevar además tu foto, tus notas y tus fondos, `bash ~/dotfiles/pack.sh` los junta en `~/crackshell-mudanza` con la shell y su instalador. Con `--sin-fondos` pesa mucho menos.
+To also take your picture, notes and wallpapers with you, `bash ~/dotfiles/pack.sh` gathers them in `~/crackshell-mudanza` along with the shell and its installer. With `--sin-fondos` (no wallpapers) it is much smaller.
 
-Las preferencias, las pantallas y los colores no se suben: cada equipo conserva los suyos.
+Preferences, monitors and colors are not uploaded: each computer keeps its own.
 
-## Si algo falla
+## Troubleshooting
 
-| Qué pasa | Qué hacer |
+| What happens | What to do |
 | --- | --- |
-| El instalador se detiene | Dice en qué línea fue. Se corrige y se ejecuta de nuevo |
-| `No se pudo subir` al actualizar | Tu cuenta no puede escribir en ese repositorio. Tus cambios quedaron guardados en el equipo |
-| No aparece la barra | `SUPER + Q`. Si sigue igual, `qs log` muestra el motivo |
-| Hyprland avisa de un error | `hyprctl configerrors` dice cuál es |
-| Hyprland parte sin colores | Genera los de un fondo: `matugen image RUTA --source-color-index 0` |
-| La música no muestra visualización | Falta `lactea-bin`, que viene en el paquete de arte y está en AUR |
-| Cursor o iconos viejos | Cerrar sesión y volver a entrar |
-| El menú de GRUB quedó mal | Las copias están en `/etc/default/grub.<fecha>` y `/boot/grub/grub.cfg.<fecha>` |
-| El inicio de sesión quedó mal | `CTRL + ALT + F3` abre una consola. Ahí, los comandos de [Desinstalar](#desinstalar) para volver al tema anterior |
+| The installer stops | It says on which line. Fix it and run it again |
+| `No se pudo subir` when updating | Your account can't write to that repository. Your changes are saved on the computer |
+| The bar doesn't show up | `SUPER + Q`. If it's still missing, `qs log` shows why |
+| The keyboard types the wrong characters | Put your layout, such as `us`, in `~/.config/hypr/state/keyboard` and log in again |
+| Hyprland reports an error | `hyprctl configerrors` says which one |
+| Hyprland starts without colors | Generate them from a wallpaper: `matugen image PATH --source-color-index 0` |
+| Media shows no visualization | `bash ~/dotfiles/install.sh milkdrop` |
+| Old cursor or icons | Log out and back in |
+| The GRUB menu is broken | The backups are `/etc/default/grub.<date>` and `/boot/grub/grub.cfg.<date>` |
+| The login screen is broken | `CTRL + ALT + F3` opens a console. There, use the commands in [Uninstall](#uninstall) to go back to the previous theme |
 
-## Desinstalar
+## Uninstall
 
-Desde otro escritorio o una consola, quita los enlaces:
+From another desktop or a console, remove the links:
 
 ```bash
-stow -d ~/dotfiles -t ~ -D .                              # si fue completo
-find ~/.config ~/.local/share -maxdepth 3 -type l -lname '*dotfiles/*' -delete   # si fue sólo la shell
+stow -d ~/dotfiles -t ~ -D .                              # if it was the full install
+find ~/.config ~/.local/share -maxdepth 3 -type l -lname '*dotfiles/*' -delete   # if it was only the shell
 ```
 
-Si fue sólo la shell, borra también `[templates.quickshell]` de `~/.config/matugen/config.toml`.
+If it was only the shell, also delete `[templates.quickshell]` from `~/.config/matugen/config.toml`.
 
-Después devuelve lo que quieras desde `~/crackshell-respaldo-<fecha>`. Los paquetes, `~/dotfiles`, los temas de GRUB y los colores que ya se aplicaron a GTK y KDE no se tocan. Para que GRUB deje de cambiar de tema: `sudo systemctl disable grub-theme-rotate.service`.
+Then restore whatever you want from `~/crackshell-respaldo-<date>`. Packages, `~/dotfiles`, the GRUB themes and the colors already applied to GTK and KDE are left alone. To stop GRUB from changing theme: `sudo systemctl disable grub-theme-rotate.service`.
 
-Para volver al inicio de sesión que tenías:
+To go back to the login screen you had:
 
 ```bash
-ls /etc/sddm-*.antes                                          # la copia de tu configuración
+ls /etc/sddm-*.antes                                          # the backup of your configuration
 sudo cp /etc/sddm-kde_settings.conf.antes /etc/sddm.conf.d/kde_settings.conf
 sudo sed -i '/sddm-random-bg/d' /usr/share/sddm/scripts/Xsetup
 ```
 
-El nombre de la copia depende del archivo donde tenías elegido el tema. Si no hay ninguna, borra `/etc/sddm.conf.d/crackshell.conf`.
+The backup's name depends on the file where you had chosen the theme. If there is none, delete `/etc/sddm.conf.d/crackshell.conf`.
 
-## Para desarrollar
+## Development
 
-La shell está en `.config/quickshell` y se recarga al guardar. `grub/` y `sddm/` guardan lo que no va enlazado, y `pack.txt` dice qué rutas trae el paquete de arte. Todo lo que use ese arte necesita una alternativa sin él: `Skins.pack` dice si está. La instalación son enlaces hacia `~/dotfiles`, hechos con [GNU Stow](https://www.gnu.org/software/stow/).
+The shell lives in `.config/quickshell` and reloads when you save. `grub/` and `sddm/` hold what isn't linked, `pack.txt` lists which paths are third-party art, and `assets.json` says where each file comes from. Anything that uses that art needs an alternative: `Skins.has("part")` tells whether it is there. The installation is a set of links to `~/dotfiles`, made with [GNU Stow](https://www.gnu.org/software/stow/).
 
-| Carpeta | Contenido |
+| Folder | Contents |
 | --- | --- |
-| `config/` | Preferencias, colores, textos en los dos idiomas y selección de skins |
-| `services/` | Lo que no se ve: audio, red, clima, música, notificaciones |
-| `modules/` | Cada parte visible: barra, paneles, lanzador, herramientas |
-| `widgets/` | Piezas compartidas: botones, vidrio, relojes, medidores |
-| `checks/` | Comprobaciones que se ejecutan sueltas |
+| `config/` | Preferences, colors, strings in both languages and skin selection |
+| `services/` | What you don't see: audio, network, weather, music, notifications |
+| `modules/` | Every visible part: bar, panels, launcher, tools |
+| `widgets/` | Shared pieces: buttons, glass, clocks, gauges |
+| `checks/` | Checks that run on their own |
 
-## Créditos y licencia
+## Credits and license
 
-Basado en [CrackShell](https://github.com/CaldeCrack/CrackShell), de CaldeCrack, con [licencia CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): se puede usar y modificar dando crédito, con la misma licencia y sin fines comerciales.
+Based on [CrackShell](https://github.com/CaldeCrack/CrackShell), by CaldeCrack, under the [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/): you may use and modify it giving credit, under the same license and for non-commercial purposes.
 
-CrackShell agradece a [Noctalia](https://github.com/noctalia-dev/noctalia-shell), [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), [Caelestia](https://github.com/caelestia-dots/shell), [dots-hyprland](https://github.com/end-4/dots-hyprland) y [Marble Shell](https://github.com/vladimir-kraus/marble-shell), y a los iconos de [Lucide](https://lucide.dev/icons/) y [Tabler](https://tabler.io/icons).
+CrackShell thanks [Noctalia](https://github.com/noctalia-dev/noctalia-shell), [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), [Caelestia](https://github.com/caelestia-dots/shell), [dots-hyprland](https://github.com/end-4/dots-hyprland) and [Marble Shell](https://github.com/vladimir-kraus/marble-shell), and the [Lucide](https://lucide.dev/icons/) and [Tabler](https://tabler.io/icons) icons.
 
-Lo que trae el paquete de arte es de sus autores (Microsoft y quienes hicieron cada skin y cada gadget) y no lo cubre esa licencia.
+The art the installer downloads belongs to its authors (Microsoft and whoever made each skin and gadget) and is not covered by that license.

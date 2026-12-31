@@ -50,11 +50,11 @@ Item {
     readonly property var variants: ({
             "nyan": {
                 dir: "classic",
-                catWidth: 137,
-                catHeight: 85,
-                catTop: -1,
-                tileWidth: 90,
-                tileHeight: 83
+                catWidth: 34,
+                catHeight: 21,
+                catTop: 0,
+                tileWidth: 16,
+                tileHeight: 19
             },
             "nyan-apple": {
                 dir: "apple",

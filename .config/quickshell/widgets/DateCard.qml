@@ -63,7 +63,7 @@ Item {
         GlassPane {
             anchors.fill: parent
             anchors.margins: 6
-            visible: !Skins.pack
+            visible: Skins.dateCard === "plain"
             radius: 8
             border.width: 1
             border.color: Aero.glassRim
@@ -73,7 +73,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: Skins.pack ? Skins.dateCardDir + "card.png" : ""
+            source: Skins.dateCard === "plain" ? "" : Skins.dateCardDir + "card.png"
             // Native art is 130px wide; ask for more so it stays sharp when
             // the panel gives the card more room than that.
             sourceSize.width: 400

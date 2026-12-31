@@ -35,13 +35,13 @@ Item {
         // second to animate a hand.
         PlainClock {
             anchors.fill: parent
-            visible: !Skins.pack
+            visible: Skins.analogClock === "plain"
             now: root.now
         }
 
         Image {
             anchors.fill: parent
-            source: !Skins.pack ? "" : Skins.analogClockDir + "face.png"
+            source: Skins.analogClock === "plain" ? "" : Skins.analogClockDir + "face.png"
             sourceSize.width: 400
             smooth: true
             asynchronous: true
@@ -49,7 +49,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: !Skins.pack ? "" : Skins.analogClockDir + "hand-hour.png"
+            source: Skins.analogClock === "plain" ? "" : Skins.analogClockDir + "hand-hour.png"
             sourceSize.width: 400
             smooth: true
             asynchronous: true
@@ -58,7 +58,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: !Skins.pack ? "" : Skins.analogClockDir + "hand-minute.png"
+            source: Skins.analogClock === "plain" ? "" : Skins.analogClockDir + "hand-minute.png"
             sourceSize.width: 400
             smooth: true
             asynchronous: true
@@ -67,7 +67,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: !Skins.pack ? "" : Skins.analogClockDir + "hand-second.png"
+            source: Skins.analogClock === "plain" ? "" : Skins.analogClockDir + "hand-second.png"
             sourceSize.width: 400
             smooth: true
             asynchronous: true
@@ -78,7 +78,7 @@ Item {
         // as glass rather than as a printed dial.
         Image {
             anchors.fill: parent
-            source: !Skins.pack ? "" : Skins.analogClockDir + "glass.png"
+            source: Skins.analogClock === "plain" ? "" : Skins.analogClockDir + "glass.png"
             sourceSize.width: 400
             smooth: true
             asynchronous: true

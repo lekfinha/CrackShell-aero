@@ -22,12 +22,12 @@ ColumnLayout {
     Keys.onEscapePressed: root.escapePressed()
 
     AnimatedImage {
-        visible: Skins.pack
+        visible: Skins.has("media/mining.gif")
         Layout.alignment: Qt.AlignHCenter
         Layout.preferredHeight: 130
         Layout.preferredWidth: 124
         fillMode: Image.PreserveAspectFit
-        source: Skins.pack ? Quickshell.shellDir + "/assets/icons/media/mining.gif" : ""
+        source: Skins.has("media/mining.gif") ? Quickshell.shellDir + "/assets/icons/media/mining.gif" : ""
         // Works when it works.
         playing: Mining.running && Mining.state !== "hidden"
     }

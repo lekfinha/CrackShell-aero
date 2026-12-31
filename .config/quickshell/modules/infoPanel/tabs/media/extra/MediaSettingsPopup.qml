@@ -86,7 +86,7 @@ AnchoredPopup {
         _seekbar("nyan-bw", "seek.nyan.bw"),
         _seekbar("nyan-disco", "seek.nyan.disco"),
         _seekbar("nyan-lovely", "seek.nyan.lovely")
-    ].filter(bar => Skins.pack || !bar.key.startsWith("nyan")).concat(NyanPacks.packs.map(pack => ({
+    ].filter(bar => !bar.key.startsWith("nyan") || Skins.hasNyan(bar.key)).concat(NyanPacks.packs.map(pack => ({
                 key: "nyan:" + pack.key,
                 name: pack.name,
                 note: pack.note || Strings.tr("nyan.imported"),
@@ -126,8 +126,8 @@ AnchoredPopup {
                 SettingsSection {
                     width: parent.width
                     title: Strings.tr("skin.title")
-                    visible: Skins.pack
-                    entries: root.skins
+                    visible: entries.length > 1
+                    entries: root.skins.filter(skin => skin.key === "default" || Skins.has(skin.key))
                     current: Skins.mediaSkin
                     choose: key => Settings.media.skin = key
                 }

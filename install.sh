@@ -4,6 +4,9 @@
 #   bash install.sh completo la shell y la configuración de Hyprland, terminal, etc.
 #   bash install.sh shell    sólo la shell: tu Hyprland y tus programas quedan como están
 #   bash install.sh actualizar   baja lo nuevo (y sube lo tuyo, si el repositorio es tuyo)
+#   bash install.sh arte     vuelve a buscar el arte original en sus sitios
+#   bash install.sh milkdrop el motor, los presets y las texturas de las visualizaciones
+#   bash install.sh iconos   el tema de iconos de Windows 7, para Dolphin y los programas
 #   bash install.sh grub     sólo los temas de GRUB
 #   bash install.sh sddm     sólo el inicio de sesión: tema, foto y fondo al azar
 # Con -y no pregunta. El paquete de arte (crackshell-aero-pack.tar.zst) se toma
@@ -21,7 +24,7 @@ UPSTREAM=https://github.com/CaldeCrack/CrackShell.git
 SAVED=$HOME/crackshell-respaldo-$(date +%Y%m%d-%H%M%S)
 YES=; ONLY=; MODE=
 KEPT=~/.local/state/quickshell/instalacion
-for arg; do case $arg in -y) YES=1 ;; completo | shell) MODE=$arg ;; grub | sddm | actualizar | _bajado) ONLY=$arg ;; *) sed -n '2,12p' "$0"; exit 1 ;; esac; done
+for arg; do case $arg in -y) YES=1 ;; completo | shell) MODE=$arg ;; grub | sddm | actualizar | arte | milkdrop | iconos | _bajado) ONLY=$arg ;; *) sed -n '2,15p' "$0"; exit 1 ;; esac; done
 
 say()  { printf '\n\e[1;36m== %s\e[0m\n' "$*"; }
 warn() { printf '\e[1;33m!! %s\e[0m\n' "$*"; }
@@ -32,6 +35,16 @@ ask()  { # ask <pregunta> <por defecto>
     printf '%s' "${answer:-$2}"
 }
 yes()  { [[ $(ask "$1 (s/n)" s) == [sSyY]* ]]; }
+# Lo que es a gusto se pregunta una vez; actualizar respeta la respuesta.
+once() { # once <nombre> <pregunta>
+    local kept=~/.local/state/quickshell/quiero-$1
+    if [ -n "$ONLY" ] && [ "$ONLY" != _bajado ]; then echo s > "$kept"; fi  # lo pidió por su nombre
+    if [ ! -s "$kept" ]; then
+        mkdir -p "$(dirname "$kept")"
+        if yes "$2"; then echo s > "$kept"; else echo n > "$kept"; fi
+    fi
+    [ "$(cat "$kept")" = s ]
+}
 
 [ "$(id -u)" != 0 ] || { warn "Córrelo como tu usuario, no como root: pide sudo cuando hace falta."; exit 1; }
 
@@ -126,7 +139,7 @@ repo() {
 # del repositorio, así que basta con ponerlo encima.
 pack() {
     say "Paquete de arte"
-    local mark=.config/quickshell/assets/icons/frames/frames.json dir file=${PACK:-} name=crackshell-aero-pack.tar.zst
+    local mark=extras/iconos-win7.tar.zst dir file=${PACK:-} name=crackshell-aero-pack.tar.zst
     if git -C "$DOTS" ls-files --error-unmatch "$mark" &>/dev/null; then
         echo "Este repositorio ya lo trae."
         return
@@ -137,7 +150,8 @@ pack() {
         done
     fi
     if [ -z "$file" ]; then
-        [ -f "$DOTS/$mark" ] && echo "Ya estaba puesto." || echo "No está: la shell usa iconos y sonidos libres. Si lo consigues, déjalo en Descargas y vuelve a correrme."
+        [ ! -f "$DOTS/$mark" ] || { echo "Ya estaba puesto."; return; }
+        fetch_art
         return
     fi
     # Sólo las rutas de pack.txt: con otra cosa, no es este paquete.
@@ -146,7 +160,49 @@ pack() {
         exit 1
     fi
     zstd -dcq --long=27 "$file" | tar -C "$DOTS" -xf -
+    python3 "$DOTS/assets.py" partes
     echo "Puesto desde $file"
+}
+
+# Sin el paquete: lo que se puede bajar de los sitios originales, comprobando
+# que cada archivo sea el de siempre. Lo que falte queda con su versión libre.
+fetch_art() {
+    local heavy=(--sin-grub)
+    [ ! -f /boot/grub/grub.cfg ] || [ "$MODE" = shell ] || heavy=()
+    echo "El arte de Windows 7 y de los reproductores clásicos es de sus autores y no viene aquí."
+    if once arte "¿Bajarlo ahora de los sitios originales (archive.org, win7gadgets, GitHub, KDE Store)? Sin él, la shell usa iconos y sonidos libres."; then
+        python3 "$DOTS/assets.py" "${heavy[@]}" || warn "No se pudo bajar; la shell funciona igual. Se puede repetir después."
+    fi
+}
+
+milkdrop() {
+    say "Visualizaciones de MilkDrop"
+    once milkdrop "¿Poner MilkDrop? Son el motor lactea, de AUR, y 14.500 presets de projectM (18 MB)." || return 0
+    python3 "$DOTS/assets.py" milkdrop || warn "No se pudieron bajar los presets. Se puede repetir con: install.sh milkdrop"
+    if command -v lactea >/dev/null; then
+        echo "  lactea: ya estaba"
+    elif [ -n "${SIN_PAQUETES:-}" ]; then
+        :
+    elif ! command -v pacman >/dev/null; then
+        warn "Falta el motor: baja lactea de https://github.com/M0Rf30/lactea/releases y déjalo en tu PATH."
+    else
+        local helper dir
+        helper=$(command -v paru || command -v yay || true)
+        if [ -n "$helper" ]; then
+            "$helper" -S --needed lactea-bin || warn "Sin MilkDrop: no se pudo instalar lactea-bin."
+        else  # lo mismo a mano, sin instalar un ayudante de AUR
+            dir=$(mktemp -d)
+            { sudo pacman -S --needed base-devel && git clone -q https://aur.archlinux.org/lactea-bin.git "$dir" && (cd "$dir" && makepkg -si); } \
+                || warn "Sin MilkDrop: no se pudo instalar lactea-bin desde AUR."
+            rm -rf "$dir"
+        fi
+    fi
+}
+
+app_icons() {
+    say "Iconos de Windows 7 para los programas"
+    once iconos "¿Bajar el tema de iconos de Windows 7 para Dolphin y los demás programas? Son 190 MB, y 520 ya puesto." || return 0
+    python3 "$DOTS/assets.py" iconos || warn "No se pudo bajar. Se puede repetir con: install.sh iconos"
 }
 
 # Dos archivos llevan escrita la carpeta personal (ver .gitattributes): aquí
@@ -226,7 +282,8 @@ extras() {
     local file now seen=~/.local/state/quickshell/extras
     [ ! -d "$DOTS/extras" ] || now=$(cat "$DOTS"/extras/*.tar.zst | sha1sum)
     if [ ! -d "$DOTS/extras" ]; then
-        echo "Vienen en el paquete de arte; sigo sin ellos."
+        milkdrop
+        app_icons
     elif [ "$(cat "$seen" 2>/dev/null)" = "$now" ]; then
         echo "Al día."
     else
@@ -257,6 +314,14 @@ settings() {
     if [ -f "$walls" ]; then fixed=$(readlink -f "$walls"); walls=$(dirname "$fixed"); fi
     [ -d "$walls" ] || { warn "$walls no existe; uso los de la shell."; walls=$HOME/.config/shared-assets/wallpapers; }
     [ -f "$photo" ] || photo=
+    if [ "$MODE" != shell ]; then
+        local keys kept_keys=~/.config/hypr/state/keyboard
+        keys=$(cat "$kept_keys" 2>/dev/null || sed -n 's/^XKBLAYOUT="\?\([^"]*\)"\?$/\1/p' /etc/vconsole.conf 2>/dev/null || true)
+        keys=$(ask "Teclado (us, es, latam, de, fr…)" "${keys:-us}")
+        [[ $keys =~ ^[a-z_,]+$ ]] || { warn "«$keys» no parece un teclado; dejo us."; keys=us; }
+        mkdir -p "$(dirname "$kept_keys")"
+        echo "$keys" > "$kept_keys"
+    fi
 
     # Las preferencias son de cada equipo; de aquí en adelante, las de éste.
     local config=$DOTS/.config/quickshell/config
@@ -299,7 +364,7 @@ grub() {
     say "GRUB"
     local from=$DOTS/grub now
     [ -d "$from" ] || from=$HERE
-    [ -d "$from/themes" ] || { echo "Los temas vienen en el paquete de arte; lo dejo como está."; return; }
+    [ -d "$from/themes" ] || { echo "Los temas vienen con el arte (install.sh arte); lo dejo como está."; return; }
     if ! command -v grub-mkconfig >/dev/null || [ ! -f /boot/grub/grub.cfg ]; then
         echo "Este equipo no arranca con GRUB (o su configuración no está en /boot/grub): lo dejo como está."
         return
@@ -331,7 +396,7 @@ login() {
         echo "Este equipo no usa SDDM: lo dejo como está."
         return
     fi
-    [ -d "$DOTS/sddm/win7welcome" ] || { echo "El tema viene en el paquete de arte; lo dejo como está."; return; }
+    [ -f "$DOTS/sddm/win7welcome/Main.qml" ] || { echo "El tema viene con el arte (install.sh arte); lo dejo como está."; return; }
     yes "¿Poner el inicio de sesión de Windows 7, con tu foto y un fondo distinto cada vez?" || return 0
     local theme=/usr/share/sddm/themes/win7welcome setup=/usr/share/sddm/scripts/Xsetup
     local shell=$DOTS/.config/quickshell run=/usr/local/bin/sddm-random-bg.sh walls picture file
@@ -342,6 +407,9 @@ login() {
         sudo pacman -S --needed qt5-quickcontrols qt5-quickcontrols2 qt5-graphicaleffects qt5-svg
     sudo mkdir -p "$theme"
     sudo cp -r --no-preserve=mode,ownership "$DOTS/sddm/win7welcome/." "$theme/"
+    # Nuestros cambios al tema: el fondo se recorta en vez de estirarse.
+    sudo sed -i 's/fillMode : Image.Stretch/fillMode : Image.PreserveAspectCrop/' "$theme/Main.qml"
+    printf '[General]\nbackground=current-bg.jpg\n' | sudo tee "$theme/theme.conf" >/dev/null
     picture=$(mktemp --suffix=.png)
     if python3 -I "$DOTS/sddm/picture.py" "$shell/config/config.json" "$shell/assets/icons/frames" "$picture"; then
         sudo install -m644 "$picture" "$theme/assets/users.png"
@@ -435,6 +503,9 @@ downloaded() {
 }
 
 case $ONLY in
+arte) mkdir -p "$(dirname "$KEPT")"; MODE=$(cat "$KEPT" 2>/dev/null || echo completo); fetch_art; exit ;;
+milkdrop) mkdir -p "$(dirname "$KEPT")"; milkdrop; exit ;;
+iconos) mkdir -p "$(dirname "$KEPT")"; app_icons; echo "Se elige en tu escritorio con el nombre CrackShell Aero; la instalación completa ya lo hace."; exit ;;
 grub) grub; exit ;;
 sddm) login; exit ;;
 actualizar) sync ;;

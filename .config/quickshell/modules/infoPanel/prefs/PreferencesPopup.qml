@@ -192,7 +192,7 @@ DismissablePopup {
         }
 
         Field {
-            visible: Skins.pack
+            visible: Skins.has("gadgets")
             label: Strings.tr("prefs.tools")
 
             Dropdown {

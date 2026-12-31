@@ -22,7 +22,7 @@ which is all this needs. File names are expected in lower case.
 import json, os, sys
 from PIL import Image, ImageSequence
 
-MAGENTA, RED = (255, 0, 255), (255, 0, 0)
+MAGENTA, RED, WHITE = (255, 0, 255), (255, 0, 0), (255, 255, 255)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 SKINS = {
@@ -143,6 +143,29 @@ SKINS = {
         "dials": {"seek": ("seek.png", "seek_map.png"), "volume": ("volume.png", "volume_map.png")},
         "red": [], "bare": ["slider-vertical", "slider-horizontal"],
     },
+    "headspace": {
+        "images": {
+            "head": "head.bmp", "screen": "vid_bkgd.bmp", "seek-back": "progressbar.bmp", "seek-fore": "progressbar_foreground.bmp",
+            "thumb": "thumb_01_default.bmp", "viz-drop": "viz_drop.bmp",
+            "left-drawer-edge": "left_drawer_right.bmp", "right-drawer-edge": "right_drawer_left.bmp",
+            **{f"{s}-ear": f"{s}_ear.bmp" for s in ("left", "right")},
+            **{f"{s}-drawer-{p}": f"{s}_drawer_{p}.bmp" for s in ("left", "right") for p in ("top", "bottom")},
+            **{f"drawer-inner-{p}": f"drawer_bkgrnd_{p}.bmp" for p in ("top", "bottom", "left", "right")},
+            **{f"slider-{o}": f"{o}_slider.bmp" for o in ("vertical", "horizontal")},
+            **{f"slider-{o}-thumb": f"{o}_thumb.bmp" for o in ("vertical", "horizontal")},
+        },
+        "buttons": {
+            "controls": "play_controls_{01_default,02_rollover,03_down}.bmp", "pause": "pause_{01_default,02_rollover,03_down}.bmp",
+            "full": "themebutton_{01_default,02_rollover,03_down}.bmp",
+            "eq": "eq_{01_df,02_rv,03_dwn}.bmp", "playlist": "pl_{01_df,02_rv,03_dwn}.bmp",
+            **{f"{s}-close": f"{s}_x_{{01_default,02_rollover,02_rollover}}.bmp" for s in ("left", "right")},
+            **{f"{s}-handle-{w}": f"{s[0]}_drwr_{w}_{{01_default,02_rollover,03_down}}.bmp" for s in ("left", "right") for w in ("open", "close")},
+            **{f"viz-{n}": f"viz_drop_{f}_{{01_default,02_rollover,03_down}}.bmp" for n, f in {"previous": "l", "next": "r", "close": "x"}.items()},
+        },
+        # one bitmap for two buttons that are told apart only by where they are
+        "halves": {("minimize", "close"): ("minimize_close_{01_default,02_rollover,03_down}.bmp", 15)},
+        "groups": {}, "strips": {}, "dials": {}, "red": ["head"], "white": ["screen"],
+    },
 }
 
 
@@ -177,11 +200,17 @@ def main(skin, source):
 
     for name, file in spec["images"].items():
         im = Image.open(os.path.join(source, file))
-        save(key(im, (MAGENTA, RED) if name in spec["red"] else (MAGENTA,)), name)
+        save(key(im, (MAGENTA, RED) if name in spec["red"] else (WHITE,) if name in spec.get("white", ()) else (MAGENTA,)), name)
 
     for name, pattern in spec["buttons"].items():
         for state, file in states(pattern):
             save(load(file), f"{name}-{state}")
+
+    for names, (pattern, middle) in spec.get("halves", {}).items():
+        for state, file in states(pattern):
+            im = load(file)
+            save(im.crop((0, 0, middle, im.height)), f"{names[0]}-{state}")
+            save(im.crop((middle, 0, im.width, im.height)), f"{names[1]}-{state}")
 
     for name, (pattern, map_file, colours, disabled) in spec["groups"].items():
         colours = [tuple(bytes.fromhex(c)) for c in colours]
@@ -258,6 +287,8 @@ def main(skin, source):
         t.putdata([(0, 0, 0, 0) if sum(abs(a - b) for a, b in zip(p, flat)) < 40 else p for p in t.getdata()])
         save(t, "slider-horizontal-thumb"); save(t, "slider-vertical-thumb")
 
+    if not any(data.values()):
+        return  # nothing irregular to hit-test
     js = os.path.join(HERE, f"../../modules/infoPanel/tabs/media/skin/{skin}.js")
     with open(js, "w") as f:
         f.write("// Written by assets/icons/wmp-import.py.\n.pragma library\n\n")

@@ -141,7 +141,7 @@ Item {
 
         PanelIconButton {
             id: skinButton
-            visible: Skins.pack
+            visible: Skins.has("gadgets")
             anchors.right: mixerButton.left
             anchors.verticalCenter: parent.verticalCenter
             iconName: "search/image"

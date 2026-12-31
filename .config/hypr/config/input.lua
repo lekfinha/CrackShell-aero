@@ -46,6 +46,20 @@ hl.bind(cfg.mainMod .. " + MINUS", set_zoom(-STEP), {
 	repeating = true,
 })
 
+-- The keyboard: what install.sh asked for, or else the system's own.
+local function first_match(path, pattern)
+	local file = io.open(path, "r")
+	if not file then
+		return nil
+	end
+	local found = file:read("a"):match(pattern)
+	file:close()
+	return found
+end
+local keyboard = first_match(os.getenv("HOME") .. "/.config/hypr/state/keyboard", "[%w_,-]+")
+	or first_match("/etc/vconsole.conf", 'XKBLAYOUT="?([%w_,-]+)')
+	or "latam"
+
 -- General input settings
 hl.config({
 	cursor = {
@@ -53,7 +67,7 @@ hl.config({
 	},
 
 	input = {
-		kb_layout = "latam",
+		kb_layout = keyboard,
 		kb_variant = "",
 		kb_model = "",
 		kb_options = "",

@@ -13,14 +13,14 @@ BarButtonBase {
     onClicked: popup.open = !popup.open
 
     Icon {
-        visible: !Mining.running || !Skins.pack
+        visible: !Mining.running || !Skins.has("media/mining.gif")
         name: Mining.running ? "common/coins" : "common/apps"
         size: 16
     }
 
     // At work: it takes the pointer now and then, so it has to be seen.
     AnimatedImage {
-        visible: Mining.running && Skins.pack
+        visible: Mining.running && Skins.has("media/mining.gif")
         playing: visible && Mining.state !== "hidden"
         source: visible ? Quickshell.shellDir + "/assets/icons/media/mining.gif" : ""
         height: 22

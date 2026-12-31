@@ -62,7 +62,7 @@ Item {
     // texture, hence the bump over a plain card.
     Image {
         anchors.fill: parent
-        source: root.chilean || !Skins.pack ? "" : Skins.calendarPanelSource
+        source: root.chilean || Skins.calendarPanel === "plain" ? "" : Skins.calendarPanelSource
         // Stretch, not PreserveAspectFit: the skins aren't the same shape
         // (375x280 against zcalendar's 450x281), and fitting would letterbox
         // the grid's background instead of filling the card.
@@ -474,12 +474,12 @@ Item {
             height: 21
             smooth: true
             asynchronous: true
-            source: !Skins.pack ? "" : root.assets + "arrow-" + arrowButton.direction + (arrowMouse.pressed ? "-press" : arrowMouse.containsMouse ? "-over" : "") + ".png"
+            source: !Skins.has("calendar") ? "" : root.assets + "arrow-" + arrowButton.direction + (arrowMouse.pressed ? "-press" : arrowMouse.containsMouse ? "-over" : "") + ".png"
         }
 
         Text {
             anchors.centerIn: parent
-            visible: !Skins.pack
+            visible: !Skins.has("calendar")
             text: arrowButton.direction === "left" ? "‹" : "›"
             color: arrowMouse.containsMouse ? Colors.md3.primary : Colors.md3.on_surface
             font.pixelSize: 22

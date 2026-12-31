@@ -2,6 +2,7 @@
 """Import a Nyan Cat pack from nyancatcollection.com into a seek bar skin.
 
     python3 import.py <sheet.png | pack.zip | https://…zip> <name> [description]
+    python3 import.py --all <folder>      every "<Name> - All files.zip" in it
     python3 import.py --remove <key>
 
 This is what the player's settings popup runs. The result goes to
@@ -33,7 +34,7 @@ Archives are never unpacked to disk: only the one sheet is read out, into
 memory, so nothing an archive calls its files can land anywhere.
 """
 
-import io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata
+import glob, io, json, os, re, shutil, subprocess, sys, tempfile, unicodedata
 import urllib.parse, urllib.request, zipfile
 
 from PIL import Image
@@ -198,7 +199,26 @@ def store(packs):
     os.replace(tmp, os.path.join(ROOT, "packs.json"))
 
 
+BUNDLED = {"nyan cat", "apple nyan cat", "aurora nyan cat", "black & white nyan cat", "disco nyan cat", "lovely nyan cat"}
+
+
+def import_all(folder):
+    """The packs in a folder under the site's own names, skipping what's in already."""
+    have = BUNDLED | {p["name"].lower() for p in load()}
+    for path in sorted(glob.glob(os.path.join(glob.escape(folder), "* - All files*.*"))):
+        name = re.split(r" - All files", os.path.basename(path))[0].strip()
+        if name.lower() in have or "nyan" not in name.lower() or path.endswith((".part", ".crdownload")):
+            continue
+        try:
+            main([path, name])
+            have.add(name.lower())
+        except (SystemExit, Exception) as error:  # one bad pack doesn't stop the rest
+            print(f"{name}: {error}", file=sys.stderr)
+
+
 def main(argv):
+    if len(argv) == 2 and argv[0] == "--all":
+        return import_all(argv[1])
     packs = load()
     if len(argv) == 2 and argv[0] == "--remove":
         # only a key packs.json knows about ever becomes a path

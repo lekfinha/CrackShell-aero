@@ -106,7 +106,7 @@ BarButtonBase {
             // counter, which also carries temperature and battery on its
             // outer arcs. Click to switch.
             Loader {
-                sourceComponent: !Skins.pack ? plainDash : Skins.dashboard === "nfs" ? nfsDash : classicDash
+                sourceComponent: Skins.dashboard === "plain" ? plainDash : Skins.dashboard === "nfs" ? nfsDash : classicDash
 
                 MouseArea {
                     anchors.fill: parent

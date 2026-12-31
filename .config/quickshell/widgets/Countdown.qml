@@ -71,7 +71,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             anchors.margins: 6
-            visible: !Skins.pack
+            visible: !Skins.has("countdown")
             radius: 6
             border.width: 1
             border.color: "#50000000"
@@ -97,7 +97,7 @@ Item {
 
         Image {
             anchors.fill: parent
-            source: Skins.pack ? Skins.countdownSheetSource : ""
+            source: Skins.has("countdown") ? Skins.countdownSheetSource : ""
             sourceSize.width: 400
             smooth: true
             asynchronous: true

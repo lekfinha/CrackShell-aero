@@ -50,7 +50,7 @@ Item {
             anchors.centerIn: parent
             width: Math.round(parent.width * 0.6)
             height: width
-            source: Skins.pack ? Skins.assets + "media/aero/album-placeholder.png" : "file://" + IconSet.oxygenRoot + "128x128/devices/media-optical-audio.png"
+            source: Skins.has("media/aero") ? Skins.assets + "media/aero/album-placeholder.png" : "file://" + IconSet.oxygenRoot + "128x128/devices/media-optical-audio.png"
             // Only ever shrinks — the source is 256px.
             sourceSize.width: width * 2
             sourceSize.height: height * 2

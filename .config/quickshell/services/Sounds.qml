@@ -54,7 +54,7 @@ Singleton {
         })
 
     function command(file) {
-        return ["pw-play", "--media-role", "Notification", "--volume", String(Math.max(0, Math.min(1, Settings.sounds.volume))), Skins.pack ? Quickshell.shellDir + "/assets/sounds/" + file + ".wav" : "/usr/share/sounds/oxygen/stereo/" + root.free[file] + ".ogg"];
+        return ["pw-play", "--media-role", "Notification", "--volume", String(Math.max(0, Math.min(1, Settings.sounds.volume))), Skins.has("sounds") ? Quickshell.shellDir + "/assets/sounds/" + file + ".wav" : "/usr/share/sounds/oxygen/stereo/" + root.free[file] + ".ogg"];
     }
 
     function play(event, file) {

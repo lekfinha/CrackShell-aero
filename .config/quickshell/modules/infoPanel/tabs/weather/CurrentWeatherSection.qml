@@ -97,7 +97,7 @@ Item {
         // transparent, so the glass shows through around it.
         Image {
             anchors.fill: parent
-            source: Skins.pack && root.current.artName ? "file://" + Quickshell.shellDir + "/assets/icons/" + root.current.artName : ""
+            source: Skins.has("weather/art") && root.current.artName ? "file://" + Quickshell.shellDir + "/assets/icons/" + root.current.artName : ""
             fillMode: Image.PreserveAspectCrop
             horizontalAlignment: Image.AlignLeft
             verticalAlignment: Image.AlignTop
@@ -109,7 +109,7 @@ Item {
 
         // Without the illustrations, the bar's icon in large.
         Icon {
-            visible: !Skins.pack
+            visible: !Skins.has("weather/art")
             x: 24
             y: 20
             size: Math.min(parent.height * 0.55, 120)

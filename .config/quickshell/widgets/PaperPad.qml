@@ -20,8 +20,8 @@ Item {
 
     BorderImage {
         anchors.fill: parent
-        visible: Skins.pack
-        source: Skins.pack ? Skins.assets + "reminderpad/" + root.pad + ".png" : ""
+        visible: Skins.has("reminderpad")
+        source: Skins.has("reminderpad") ? Skins.assets + "reminderpad/" + root.pad + ".png" : ""
         border.left: 12
         border.right: 22
         border.top: 14
@@ -35,7 +35,7 @@ Item {
         anchors.rightMargin: 14
         anchors.topMargin: 3
         anchors.bottomMargin: 16
-        visible: !Skins.pack
+        visible: !Skins.has("reminderpad")
         radius: 3
         border.width: 1
         border.color: "#40000000"

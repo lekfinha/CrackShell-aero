@@ -21,40 +21,72 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // Whether the art that belongs to others (pack.txt) is installed. It
-    // travels apart from the shell; without it every widget falls back to
-    // Oxygen's icons and sounds or to something drawn in code, and the lists
-    // below offer only what is there.
-    readonly property bool pack: Object.keys(root._frames.frames ?? ({})).length > 0
+    // Art that belongs to others isn't in the repo: assets.py fetches it part
+    // by part, or a pack brings all of it. Whichever did writes down in
+    // parts.json what is complete. A missing part falls back to Oxygen's icons
+    // and sounds or to something drawn in code, and the lists below offer only
+    // what is there.
+    FileView {
+        id: partsFile
 
-    // The player's skin and seek bar: the setting, if its art is there.
-    readonly property string mediaSkin: root.pack ? Settings.media.skin ?? "default" : "default"
-    readonly property string seekbar: {
-        const wanted = Settings.media.seekbar ?? "";
-        return root.pack || !/^nyan(-|$)/.test(wanted) ? wanted : "retro-aero";
+        path: Quickshell.shellDir + "/assets/parts.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
     }
 
-    readonly property bool gadgetTools: root.pack && Settings.skins.tools !== "plain"
-    readonly property bool gadgetVolume: root.pack && Settings.skins.volume !== "plain"
+    readonly property var _parts: {
+        try {
+            return JSON.parse(partsFile.text()).parts;
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function has(part) {
+        return root._parts.indexOf(part) >= 0;
+    }
+
+    // Those of `names` whose art is there; `plain`, the drawn one, if none is.
+    function _installed(names, prefix, plain) {
+        const found = names.filter(name => root.has(prefix + name));
+        return found.length > 0 ? found : [plain];
+    }
+
+    // The player's skin and seek bar: the setting, if its art is there.
+    readonly property string mediaSkin: root.has(Settings.media.skin ?? "") ? Settings.media.skin : "default"
+    readonly property string seekbar: {
+        const wanted = Settings.media.seekbar ?? "";
+        return !/^nyan(-|$)/.test(wanted) || root.hasNyan(wanted) ? wanted : "retro-aero";
+    }
+
+    // "nyan-auto" picks among all of them.
+    function hasNyan(bar) {
+        const cats = ["classic", "apple", "aurora", "bw", "disco", "lovely"];
+        return bar === "nyan-auto" ? cats.every(cat => root.has("nyan/" + cat)) : root.has("nyan/" + (bar === "nyan" ? "classic" : bar.slice(5)));
+    }
+
+    readonly property bool gadgetTools: root.has("gadgets") && Settings.skins.tools !== "plain"
+    readonly property bool gadgetVolume: root.has("gadgets") && Settings.skins.volume !== "plain"
 
     readonly property string assets: "file://" + Quickshell.shellDir + "/assets/icons/"
 
     // Ripped from Windows 7 desktop gadgets — see the commit that added
     // assets/icons/{clock,datecard,countdown,flipclock} for which gadget
     // each one came from.
-    readonly property var analogClocks: root.pack ? ["date-v6", "aero-sky", "aero-pink", "aero-purple"] : ["plain"]
-    readonly property var dateCards: root.pack ? ["flower", "tartan", "grass", "sweet", "japanese", "arabic", "aero-sky", "aero-pink", "aero-purple", "pad-sky", "pad-glass", "pad-blue", "pad-aurora", "pad-green", "pad-amber", "pad-orange", "pad-red", "pad-pink", "pad-graphite", "pad-metal"] : ["plain"]
+    readonly property var analogClocks: _installed(["date-v6", "aero-sky", "aero-pink", "aero-purple"], "clock/", "plain")
+    readonly property var dateCards: _installed(["flower", "tartan", "grass", "sweet", "japanese", "arabic", "aero-sky", "aero-pink", "aero-purple", "pad-sky", "pad-glass", "pad-blue", "pad-aurora", "pad-green", "pad-amber", "pad-orange", "pad-red", "pad-pink", "pad-graphite", "pad-metal"], "datecard/", "plain")
     // Only the month grid's backdrop is skinned, not its arrows: those are
     // small glass buttons that read on any of these, and zcalendar's set has
     // no pressed state to match the three ours expects. "chileno" is the
     // exception: a whole calendar of its own (time/ChileCalendar.qml).
-    readonly property var calendarPanels: root.pack ? ["date-v6", "aurora-green", "aurora-night", "chileno"] : ["plain", "chileno"]
+    readonly property var calendarPanels: root.has("calendar") ? ["date-v6", "aurora-green", "aurora-night", "chileno"] : ["plain", "chileno"]
     // The mod's eleven, plus two of its spare backing plates — it ships
     // those as drop-in fills rather than whole skins, so each pairs with
     // the stock dial and needles.
-    readonly property var nfsGauges: root.pack ? ["stock", "sonic", "apex", "warp", "vision", "boost", "double-clutch", "brakestand", "hairpin", "glint", "slipstream", "carbon", "blackout"] : ["plain"]
-    readonly property var dashboards: root.pack ? ["classic", "nfs"] : ["plain"]
-    readonly property var countdownSheets: root.pack ? ["black", "blue", "brown", "green", "grey", "orange", "red", "yellow"] : ["plain"]
+    readonly property var nfsGauges: _installed(["stock", "sonic", "apex", "warp", "vision", "boost", "double-clutch", "brakestand", "hairpin", "glint", "slipstream", "carbon", "blackout"], "nfsgauge/", "plain")
+    readonly property var dashboards: (root.has("gauges") ? ["classic"] : ["plain"]).concat(root.nfsGauges[0] === "plain" ? [] : ["nfs"])
+    readonly property var countdownSheets: root.has("countdown") ? ["black", "blue", "brown", "green", "grey", "orange", "red", "yellow"] : ["plain"]
     // Sticky pads ripped from the Long Notes gadget (win7gadgets.com): a
     // stack of paper sheets with a curled bottom edge and a cast shadow,
     // at 328x295 — near enough the reminders section's own size that the
@@ -65,7 +97,7 @@ Singleton {
     // and "flip-down" with bitmaps, so this one does pick a component rather
     // than a path. Kept here anyway so there's one place to read the current
     // look of the Time tab off.
-    readonly property var digitalClocks: root.pack ? ["dseg7", "flip-down"] : ["dseg7"]
+    readonly property var digitalClocks: root.has("flipclock") ? ["dseg7", "flip-down"] : ["dseg7"]
 
     // Account User Picture frames, ripped from tekwiz's set: 190x190 glass
     // surrounds with a hole in the middle for the photo.
@@ -147,7 +179,7 @@ Singleton {
     // Clicking the dashboard used to flip between the two dashboards only,
     // which left the thirteen gauge skins reachable just by hand-editing.
     function cycleDashboard() {
-        if (!root.pack)
+        if (root.dashboards.length < 2)
             return;
         if (root.dashboard !== "nfs") {
             Settings.skins.dashboard = "nfs";
@@ -159,7 +191,7 @@ Singleton {
         if (next < root.nfsGauges.length)
             Settings.skins.nfsGauge = root.nfsGauges[next];
         else
-            Settings.skins.dashboard = "classic";
+            Settings.skins.dashboard = root.dashboards[0];
     }
 
     // Advances one skin and writes it back, which persists it: Settings is

@@ -298,7 +298,7 @@ DismissablePopup {
                 UtilityButton {
                     implicitWidth: 156 // alone in its row
                     iconName: "common/coins"
-                    gif: Skins.pack ? Quickshell.shellDir + "/assets/icons/media/mining.gif" : ""
+                    gif: Skins.has("media/mining.gif") ? Quickshell.shellDir + "/assets/icons/media/mining.gif" : ""
                     label: Strings.tr("tools.mining")
                     onClicked: nav.push(miningView, Strings.tr("tools.mining"))
                 }

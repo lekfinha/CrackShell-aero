@@ -204,7 +204,10 @@ Singleton {
     readonly property var muted: ["media/shuffle-off", "media/repeat-off", "search/filter-off", "notifications/bell"]
 
     function isWindows(name) {
-        return Skins.pack && root.current === "windows" && root.windows[name] !== undefined;
+        const art = root.windows[name];
+        if (root.current !== "windows" || art === undefined)
+            return false;
+        return Skins.has(art.startsWith("media/aero/") ? "media/aero" : art.startsWith("windows/7/imageres/") ? "windows" : "windows/plasma");
     }
 
     // A device gives a generic icon — a drive, a phone — but also its name,
@@ -241,7 +244,7 @@ Singleton {
         })
 
     function isStandIn(name) {
-        return !Skins.pack && root.standIns[name] !== undefined;
+        return root.standIns[name] !== undefined && !Skins.has(name.startsWith("netmeter/") ? "netmeter" : "weather/aero");
     }
 
     function has(name) {
