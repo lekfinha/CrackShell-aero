@@ -8,7 +8,7 @@ frames="$shell/assets/icons/frames"
 out="$HOME/.cache/crackshell/lock-avatar.png"
 
 make() {
-	photo=$(jq -r '.general.profilePicture // "~/.face"' "$shell/config/config.json")
+	photo=$(jq -r '.general.profilePicture // "~/.config/shared-assets/pfps/default.png"' "$shell/config/config.json")
 	frame=$(jq -r '.general.profileFrame // "none"' "$shell/config/config.json")
 	case $photo in "~"*) photo="$HOME${photo#\~}" ;; esac
 	key="$photo|$frame|$(stat -c %Y "$photo")"

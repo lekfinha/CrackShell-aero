@@ -18,7 +18,7 @@
     "general": {
         "language": "en",
         "profileFrame": "violet",
-        "profilePicture": "",
+        "profilePicture": "~/.config/shared-assets/pfps/default.png",
         "terminal": "kitty",
         "wallpaperDir": "~/.config/shared-assets/wallpapers",
         "workspaceLayout": "scrolling"

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- CrackShell Aero's own default picture. CC0: use it for anything. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#0d5fae"/><stop offset=".5" stop-color="#2fa3dc"/><stop offset="1" stop-color="#7fd6c4"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy="1.02" r=".75"><stop offset="0" stop-color="#eaffd8" stop-opacity=".95"/><stop offset=".45" stop-color="#a6efc0" stop-opacity=".45"/><stop offset="1" stop-color="#a6efc0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#dcedf8"/><stop offset="1" stop-color="#8fbbd9"/></linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="pane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+    <clipPath id="person"><circle cx="256" cy="196" r="88"/><path d="M80 512C80 372 150 306 256 306S432 372 432 512Z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <g fill="none" stroke="#fff" filter="url(#blur)"><path d="M-20 330C120 180 300 420 540 150" stroke-width="26" opacity=".22"/><path d="M-20 390C160 250 330 420 540 230" stroke-width="12" opacity=".3"/></g>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <g fill="#063a63" opacity=".5" filter="url(#soft)" transform="translate(0 12)"><circle cx="256" cy="196" r="90"/><path d="M80 520C80 372 150 306 256 306S432 372 432 520Z"/></g>
+  <path d="M80 512C80 372 150 306 256 306S432 372 432 512Z" fill="url(#body)"/>
+  <circle cx="256" cy="196" r="88" fill="url(#body)" stroke="#5b93b8" stroke-opacity=".35" stroke-width="2"/>
+  <g clip-path="url(#person)"><ellipse cx="256" cy="156" rx="66" ry="42" fill="url(#gloss)"/><ellipse cx="256" cy="352" rx="128" ry="40" fill="url(#gloss)"/></g>
+  <path d="M0 0H512V170C360 250 160 200 0 268Z" fill="url(#pane)" opacity=".55"/>
+</svg>

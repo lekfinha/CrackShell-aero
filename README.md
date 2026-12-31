@@ -164,7 +164,7 @@ hl.layer_rule({
 | Windows 7 icons (*¿Bajar el tema de iconos…?*) | Whether you want them in Dolphin and other programs too |
 | Keyboard (*Teclado*, full install only) | Your layout: `us`, `gb`, `es`, `de`… It suggests your system's. To change it later, edit `~/.config/hypr/state/keyboard` and log in again |
 | Wallpaper (*Fondo*) | An **image** to keep it fixed, or a **folder** to rotate through |
-| Profile picture (*Foto de perfil*) | The path to an image, or Enter |
+| Profile picture (*Foto de perfil*) | The path to an image, or Enter to use the built-in silhouette |
 | GRUB themes (if you downloaded the art) | Whether the boot menu should change theme on every start. It backs up your configuration first |
 | Login screen (if you downloaded the art) | Whether you want the Windows 7 one. Only shown if you use SDDM |
 
@@ -308,5 +308,7 @@ The shell lives in `.config/quickshell` and reloads when you save. `grub/` and `
 Based on [CrackShell](https://github.com/CaldeCrack/CrackShell), by CaldeCrack, under the [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/): you may use and modify it giving credit, under the same license and for non-commercial purposes.
 
 CrackShell thanks [Noctalia](https://github.com/noctalia-dev/noctalia-shell), [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), [Caelestia](https://github.com/caelestia-dots/shell), [dots-hyprland](https://github.com/end-4/dots-hyprland) and [Marble Shell](https://github.com/vladimir-kraus/marble-shell), and the [Lucide](https://lucide.dev/icons/) and [Tabler](https://tabler.io/icons) icons.
+
+The default wallpaper is [Lago del Toro and the Paine massif, in Chilean Patagonia](https://commons.wikimedia.org/wiki/File:Mountains_by_a_large_lake_%28Unsplash%29.jpg), by Peter Winckler ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). The default profile picture was drawn for this project and is [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 The art the installer downloads belongs to its authors (Microsoft and whoever made each skin and gadget) and is not covered by that license.

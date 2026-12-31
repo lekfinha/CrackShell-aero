@@ -384,7 +384,7 @@ Singleton {
 
             property JsonObject general: JsonObject {
                 property string wallpaperDir: "~/Pictures/Wallpapers"
-                property string profilePicture: "~/.face"
+                property string profilePicture: "~/.config/shared-assets/pfps/default.png"
 
                 // Which Account User Picture frame goes around it, by the
                 // name in assets/icons/frames/frames.json. "none" leaves the

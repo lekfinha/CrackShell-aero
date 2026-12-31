@@ -161,7 +161,7 @@ hl.layer_rule({
 | Iconos de Windows 7 | Si los quieres también en Dolphin y los demás programas |
 | Teclado (sólo en el completo) | Tu distribución: `latam`, `es`, `us`… Propone la del sistema. Para cambiarla después, edita `~/.config/hypr/state/keyboard` y vuelve a entrar |
 | Fondo | Una **imagen** para dejarla fija, o una **carpeta** para que vayan cambiando |
-| Foto de perfil | La ruta de una imagen, o Enter |
+| Foto de perfil | La ruta de una imagen, o Enter para usar la silueta incluida |
 | Temas de GRUB (si bajaste el arte) | Si quieres que el menú de arranque cambie de tema en cada inicio. Antes guarda una copia de tu configuración |
 | Inicio de sesión (si bajaste el arte) | Si quieres el de Windows 7. Sólo aparece si usas SDDM |
 
@@ -305,5 +305,7 @@ La shell está en `.config/quickshell` y se recarga al guardar. `grub/` y `sddm/
 Basado en [CrackShell](https://github.com/CaldeCrack/CrackShell), de CaldeCrack, con [licencia CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): se puede usar y modificar dando crédito, con la misma licencia y sin fines comerciales.
 
 CrackShell agradece a [Noctalia](https://github.com/noctalia-dev/noctalia-shell), [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), [Caelestia](https://github.com/caelestia-dots/shell), [dots-hyprland](https://github.com/end-4/dots-hyprland) y [Marble Shell](https://github.com/vladimir-kraus/marble-shell), y a los iconos de [Lucide](https://lucide.dev/icons/) y [Tabler](https://tabler.io/icons).
+
+El fondo por defecto es [el lago Del Toro y el macizo del Paine, en la Patagonia chilena](https://commons.wikimedia.org/wiki/File:Mountains_by_a_large_lake_%28Unsplash%29.jpg), de Peter Winckler ([CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.es)). La foto de perfil por defecto se dibujó para este proyecto y es [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.es).
 
 El arte que baja el instalador es de sus autores (Microsoft y quienes hicieron cada skin y cada gadget) y no lo cubre esa licencia.

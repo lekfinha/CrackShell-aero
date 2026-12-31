@@ -307,13 +307,21 @@ extras() {
 settings() {
     say "Preferencias"
     local walls photo fixed=
-    walls=$(ask "Fondo: una imagen que quede fija, o una carpeta para la presentación" "$([ -d ~/Wallpapers ] && echo ~/Wallpapers || echo ~/.config/shared-assets/wallpapers)")
-    photo=$(ls -d ~/.local/share/crackshell/perfil.* 2>/dev/null | head -1 || true)
-    photo=$(ask "Foto de perfil" "${photo:-ninguna}")
+    # Lo que ya esté elegido en este equipo es la respuesta por defecto.
+    local current=$DOTS/.config/quickshell/config/config.json shared=$HOME/.config/shared-assets
+    if [ -f "$current" ]; then
+        walls=$(jq -r '.general.wallpaperDir // ""' "$current")
+        photo=$(jq -r '.general.profilePicture // ""' "$current")
+        [ "$(jq -r '.wallpaper.slideshow' "$current")" != false ] || walls=$(sed -n 's/^\$current_wallpaper = //p' ~/.config/hypr/state/current_wallpaper.conf 2>/dev/null || true)
+    fi
+    [ -n "${walls:-}" ] || walls=$([ -d ~/Wallpapers ] && echo ~/Wallpapers || echo "$shared/wallpapers/lago-del-toro.jpg")
+    [ -n "${photo:-}" ] || photo=$(ls -d ~/.local/share/crackshell/perfil.* 2>/dev/null | head -1 || true)
+    walls=$(ask "Fondo: una imagen que quede fija, o una carpeta para la presentación" "$walls")
+    photo=$(ask "Foto de perfil" "${photo:-$shared/pfps/default.png}")
     walls=${walls/#\~/$HOME}; photo=${photo/#\~/$HOME}
     if [ -f "$walls" ]; then fixed=$(readlink -f "$walls"); walls=$(dirname "$fixed"); fi
-    [ -d "$walls" ] || { warn "$walls no existe; uso los de la shell."; walls=$HOME/.config/shared-assets/wallpapers; }
-    [ -f "$photo" ] || photo=
+    [ -d "$walls" ] || { warn "$walls no existe; uso el de la shell."; walls=$shared/wallpapers; fixed=$(readlink -f "$walls/lago-del-toro.jpg"); }
+    [ -f "$photo" ] || photo=$shared/pfps/default.png
     if [ "$MODE" != shell ]; then
         local keys kept_keys=~/.config/hypr/state/keyboard
         keys=$(cat "$kept_keys" 2>/dev/null || sed -n 's/^XKBLAYOUT="\?\([^"]*\)"\?$/\1/p' /etc/vconsole.conf 2>/dev/null || true)
@@ -344,7 +352,7 @@ PY
     local first
     first=$fixed
     [ -n "$first" ] || first=$(find -L "$walls" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort | sed -n 1p)
-    [ -n "$first" ] || first=$(find -L ~/.config/shared-assets/wallpapers -type f | sort | sed -n 1p)
+    [ -n "$first" ] || first=$shared/wallpapers/lago-del-toro.jpg
     printf '$current_wallpaper = %s\n' "$first" > ~/.config/hypr/state/current_wallpaper.conf
     # Se queja de cada programa que no esté; sólo importa si no hay colores.
     local log=~/.cache/matugen/install.log
