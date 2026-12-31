@@ -13,7 +13,7 @@ ya está no se vuelve a bajar ni se pisa. Lo retocado se rehace aquí mismo desd
 el original (retoques.py). Dos sitios sólo se pueden bajar a mano: sus archivos
 se buscan en Descargas. Sólo usa Python, Pillow, rsvg-convert y uv.
 """
-import hashlib, importlib.util, io, json, os, shutil, subprocess, sys, tarfile, tempfile, urllib.parse, urllib.request, zipfile
+import hashlib, http.client, importlib.util, io, json, os, shutil, socket, subprocess, sys, tarfile, tempfile, time, urllib.parse, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -49,8 +49,15 @@ def fetch(url, limit=LIMIT):
     if not url.startswith(("https://", "http://")):
         raise ValueError("dirección rara: " + url)
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (CrackShell Aero)"})
-    with urllib.request.urlopen(request, timeout=30) as answer:
-        data = answer.read(limit + 1)
+    for wait in (2, 5, None):  # los sitios a veces tropiezan
+        try:
+            with urllib.request.urlopen(request, timeout=30) as answer:
+                data = answer.read(limit + 1)
+            break
+        except (OSError, http.client.HTTPException) as error:
+            if wait is None or getattr(error, "code", 500) in (403, 404, 410) or isinstance(getattr(error, "reason", None), socket.gaierror):
+                raise  # no existe, o no hay red: insistir no sirve
+            time.sleep(wait)
     if len(data) > limit:
         raise ValueError("pesa demasiado")
     return data
