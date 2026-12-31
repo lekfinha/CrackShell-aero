@@ -90,7 +90,7 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    GlassPane {
         id: panel
 
         anchors.fill: parent
@@ -98,12 +98,12 @@ PanelWindow {
         // edge) plus the usual vertical margin, so the card never sits
         // under the bar; the other three sides just use the configured
         // margins directly.
-        anchors.topMargin: Settings.bar.height + Settings.shortcutsWindow.verticalMargin
-        anchors.bottomMargin: Settings.shortcutsWindow.verticalMargin
+        anchors.topMargin: Settings.barTopInset + Settings.shortcutsWindow.verticalMargin
+        anchors.bottomMargin: Settings.barBottomInset + Settings.shortcutsWindow.verticalMargin
         anchors.leftMargin: Settings.shortcutsWindow.horizontalMargin
         anchors.rightMargin: Settings.shortcutsWindow.horizontalMargin
         radius: 16
-        color: Colors.md3.surface_container
+        tint: Colors.md3.surface_container
 
         // Swallow clicks here so they don't fall through to the scrim
         // behind and close the panel.
@@ -122,7 +122,7 @@ PanelWindow {
 
             Text {
                 anchors.centerIn: parent
-                text: "Cheat Sheet"
+                text: Strings.tr("shortcuts.title")
                 font.pixelSize: 20
                 font.bold: true
                 color: Colors.md3.on_surface
@@ -152,7 +152,7 @@ PanelWindow {
         Component {
             id: descriptionCell
             Text {
-                text: parent.shortcut.description
+                text: KeybindsLoader.say(parent.shortcut, "description")
                 color: Colors.md3.on_surface_variant
                 verticalAlignment: Text.AlignVCenter
             }
@@ -212,7 +212,7 @@ PanelWindow {
                             spacing: 16
 
                             Text {
-                                text: categoryBlock.modelData.category
+                                text: KeybindsLoader.say(categoryBlock.modelData, "category")
                                 font.bold: true
                                 font.pixelSize: 20
                                 color: Colors.md3.on_surface

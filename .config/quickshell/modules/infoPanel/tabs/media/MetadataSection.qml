@@ -1,5 +1,6 @@
 import QtQuick
 import qs.services
+import qs.modules.infoPanel
 import qs.widgets
 import qs.config
 
@@ -12,6 +13,34 @@ Item {
 
     implicitHeight: column.implicitHeight
 
+    // Click the track to bring the player's own window up — the metadata
+    // is the one part of the card that already names an application.
+    //
+    // Always live, even when nothing can be raised: disabling it would let
+    // the click through to the card behind, which opens the full-screen
+    // visualisation — clicking a song title is not a request for that.
+    MouseArea {
+        anchors.fill: column
+        cursorShape: Media.canRaise ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+        // The panel goes first: Hyprland won't move window focus while a
+        // layer surface holds exclusive keyboard focus, so raising with
+        // the panel still up is a silent no-op. The delay just outlasts
+        // the close animation.
+        // ponytail: fixed 200ms, tie it to the panel's own close signal if
+        // that animation ever changes.
+        onClicked: {
+            InfoPanel.close();
+            raiseTimer.restart();
+        }
+    }
+
+    Timer {
+        id: raiseTimer
+        interval: 200
+        onTriggered: Media.raise()
+    }
+
     Column {
         id: column
         width: parent.width
@@ -19,8 +48,8 @@ Item {
 
         MarqueeText {
             width: parent.width
-            text: Media.available ? (Media.title || "Unknown title") : "Nothing playing"
-            color: Colors.md3.on_surface
+            text: Media.available ? (Media.title || Strings.tr("media.unknownTitle")) : Strings.tr("media.nothing")
+            color: MediaColors.md3.on_surface
             font.pixelSize: 18
             font.bold: true
         }
@@ -28,8 +57,8 @@ Item {
         MarqueeText {
             width: parent.width
             visible: Media.available
-            text: Media.artist || "Unknown artist"
-            color: Colors.md3.on_surface_variant
+            text: Media.artist || Strings.tr("media.unknownArtist")
+            color: MediaColors.md3.on_surface_variant
             font.pixelSize: 16
         }
 
@@ -37,7 +66,7 @@ Item {
             width: parent.width
             visible: Media.available
             text: Media.album || ""
-            color: Colors.md3.on_surface_variant
+            color: MediaColors.md3.on_surface_variant
             font.pixelSize: 14
         }
     }

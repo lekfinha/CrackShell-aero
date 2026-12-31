@@ -1,0 +1,4 @@
+# Llevan escrita la carpeta personal, porque Qt no entiende ~. En el repositorio
+# dice /home/USUARIO y install.sh pone la de cada equipo.
+.config/matugen/templates/qt-aero.qss filter=carpeta
+.config/qt6ct/qt6ct.conf filter=carpeta

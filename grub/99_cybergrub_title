@@ -1,0 +1,29 @@
+#!/bin/sh
+SAVED_LANG="es_CL.UTF-8"
+SAVED_CODE="es"
+THEME_TXT="/boot/grub/themes/CyberGRUB-2077/theme.txt"
+[ -d "/boot/grub2/themes/CyberGRUB-2077" ] && THEME_TXT="/boot/grub2/themes/CyberGRUB-2077/theme.txt"
+
+if [ -f "$THEME_TXT" ]; then
+	VER=$(grub-mkconfig --version 2>/dev/null || grub2-mkconfig --version 2>/dev/null)
+	VER=$(printf '%s' "$VER" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1)
+	[ -z "$VER" ] && exit 0
+
+	BASE_STR="GNU GRUB  version %s"
+	RAW="$BASE_STR"
+	if command -v gettext >/dev/null 2>&1; then
+		TRANSLATED=$(LANG="$SAVED_LANG" TEXTDOMAIN=grub gettext "$BASE_STR" 2>/dev/null)
+		[ -n "$TRANSLATED" ] && RAW="$TRANSLATED"
+	fi
+
+	if [ "$RAW" = "$BASE_STR" ] && [ "$SAVED_CODE" != "en" ]; then
+		case "$SAVED_CODE" in
+			es) RAW="GNU GRUB  versión %s" ;;
+			pt) RAW="GNU GRUB  versão %s" ;;
+			ru) RAW="GNU GRUB  версия %s" ;;
+		esac
+	fi
+
+	TITLE=$(printf "$RAW" "$VER")
+	sed -i -E "s|(text[[:space:]]*=[[:space:]]*\")[^\"]*(\".*# CYBERGRUB_TITLE)|\1${TITLE}\2|g" "$THEME_TXT" >/dev/null 2>&1
+fi

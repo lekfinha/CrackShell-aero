@@ -276,7 +276,7 @@ Item {
             spacing: 14
 
             Text {
-                text: "New Reminder"
+                text: Strings.tr("rem.newTitle")
                 font.bold: true
                 font.pixelSize: 16
                 color: Colors.md3.on_surface
@@ -285,7 +285,7 @@ Item {
 
             LabeledField {
                 id: titleField
-                label: "Title"
+                label: Strings.tr("rem.title")
                 placeholder: "e.g., Watch anime"
                 nextTabTarget: descriptionField.focusTarget
                 prevTabTarget: secondsField.focusTarget
@@ -293,7 +293,7 @@ Item {
 
             TextAreaField {
                 id: descriptionField
-                label: "Description (optional)"
+                label: Strings.tr("rem.description")
                 placeholder: "e.g., Bocchi the Rock!"
                 nextTabTarget: hoursField.focusTarget
                 prevTabTarget: titleField.focusTarget
@@ -304,7 +304,7 @@ Item {
                 spacing: 4
 
                 Text {
-                    text: "Urgency"
+                    text: Strings.tr("rem.urgency")
                     font.pixelSize: 12
                     color: Colors.md3.on_surface_variant
                 }
@@ -316,15 +316,15 @@ Item {
                     options: [
                         {
                             value: "low",
-                            label: "Low"
+                            label: Strings.tr("rem.low")
                         },
                         {
                             value: "normal",
-                            label: "Normal"
+                            label: Strings.tr("rem.normal")
                         },
                         {
                             value: "critical",
-                            label: "Critical"
+                            label: Strings.tr("rem.critical")
                         }
                     ]
                 }
@@ -335,7 +335,7 @@ Item {
                 spacing: 4
 
                 Text {
-                    text: "Notify in"
+                    text: Strings.tr("rem.notifyIn")
                     font.pixelSize: 12
                     color: Colors.md3.on_surface_variant
                 }
@@ -373,7 +373,7 @@ Item {
                 anchors.right: parent.right
                 spacing: 8
 
-                Rectangle {
+                Gloss {
                     width: 70
                     height: 32
                     radius: 16
@@ -383,7 +383,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "Cancel"
+                        text: Strings.tr("common.cancel")
                         color: Colors.md3.on_surface
                         font.pixelSize: 12
                     }
@@ -397,7 +397,7 @@ Item {
                     }
                 }
 
-                Rectangle {
+                Gloss {
                     width: 100
                     height: 32
                     radius: 16
@@ -406,7 +406,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "Add reminder"
+                        text: Strings.tr("rem.add")
                         color: Colors.md3.on_primary
                         font.pixelSize: 12
                     }

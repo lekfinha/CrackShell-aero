@@ -20,7 +20,7 @@ Column {
     // Recording.audioEnabled directly and the popup stays open.
     RecordOption {
         iconName: Recording.audioEnabled ? "media/volume-2" : "media/volume-x"
-        label: "Audio"
+        label: Strings.tr("rec.audio")
         toggle: true
         checked: Recording.audioEnabled
         onClicked: Recording.toggleAudio()
@@ -28,13 +28,13 @@ Column {
 
     RecordOption {
         iconName: "common/monitor"
-        label: "Screen"
+        label: Strings.tr("rec.screen")
         onClicked: root.recordRequested("screen")
     }
 
     RecordOption {
         iconName: "common/selection"
-        label: "Region"
+        label: Strings.tr("rec.region")
         onClicked: root.recordRequested("region")
     }
 
@@ -58,7 +58,7 @@ Column {
         implicitWidth: 160
         implicitHeight: 36
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: option.hovered ? Colors.md3.surface_container_highest : Colors.md3.surface_container

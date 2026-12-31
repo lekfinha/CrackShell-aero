@@ -28,11 +28,15 @@ Item {
     width: 28
     height: 28
 
-    Rectangle {
+    Gloss {
         id: bg
         anchors.fill: parent
-        radius: width / 2
-        color: hoverArea.containsMouse ? Colors.md3.surface : Colors.md3.surface_container
+        radius: 6
+        // The red of every Windows 7 close button.
+        border.width: 1
+        border.color: "#70101820"
+        sunken: hoverArea.pressed
+        color: hoverArea.containsMouse ? "#e0482c" : "#a83a26"
 
         Behavior on color {
             ColorAnimation {
@@ -43,7 +47,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "\u2715"
-            color: Colors.md3.on_surface
+            color: "white"
             font.pixelSize: 14
         }
     }

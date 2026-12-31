@@ -6,7 +6,7 @@ import qs.config
 // so QML's directory-based auto-import (any neighboring file whose name
 // starts with an uppercase letter) makes it usable without an explicit
 // import — same convention as Colors.qml's nested singleton components.
-Rectangle {
+Gloss {
     id: chip
 
     property string label

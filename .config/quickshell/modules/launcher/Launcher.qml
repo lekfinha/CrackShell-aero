@@ -53,7 +53,7 @@ PanelWindow {
     // baked into implicitHeight, the card gets hard-clipped the moment
     // it tries to sit below y:0 of this window.
     readonly property int slideDistance: cardHeight + 24
-    readonly property int bottomGap: 16
+    readonly property int bottomGap: 16 + Settings.barBottomInset
 
     // No native "anchor to bottom-center" on PanelWindow, so centering
     // happens at the content level: span the full screen width (like
@@ -176,11 +176,11 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        GlassPane {
             id: chrome
             anchors.fill: parent
             radius: 16
-            color: Colors.md3.surface
+            tint: Colors.md3.surface
             border.width: 1
             border.color: Colors.md3.outline_variant
         }
@@ -310,7 +310,7 @@ PanelWindow {
 
         return matches.map(entry => ({
                     icon: {
-                        systemIcon: entry.icon,
+                        systemIcon: entry.icon || "application-x-executable",
                         systemIconFallback: "application-x-executable"
                     },
                     label: entry.name,
@@ -358,10 +358,10 @@ PanelWindow {
             // Provisional: show the raw input while qalc is still
             // running rather than leaving the list blank for 200ms+.
             label = trimmed;
-            description = "Calculating...";
+            description = Strings.tr("launcher.calculating");
             activatable = false;
         } else if (Calc.errored) {
-            label = "No result";
+            label = Strings.tr("launcher.noResult");
             description = trimmed;
             activatable = false;
         } else {
@@ -437,7 +437,9 @@ PanelWindow {
                 flat.push({
                     category: cat.category,
                     keybind: shortcuts[j].keybind,
-                    description: shortcuts[j].description || ""
+                    description: KeybindsLoader.say(shortcuts[j], "description"),
+                    // Both languages, so either finds it.
+                    words: [cat.category, cat.es, shortcuts[j].description, shortcuts[j].es].join(" ").toLowerCase()
                 });
             }
         }
@@ -450,10 +452,8 @@ PanelWindow {
         const matches = flatKeybinds.filter(item => {
             if (!q)
                 return true;
-            const category = item.category.toLowerCase();
-            const description = item.description.toLowerCase();
             const keysText = item.keybind.join("+").toLowerCase();
-            return category.includes(q) || description.includes(q) || keysText.includes(q);
+            return item.words.includes(q) || keysText.includes(q);
         });
 
         return matches.map(item => ({
@@ -597,7 +597,7 @@ PanelWindow {
                     icon: {
                         name: "common/folder-open"
                     },
-                    label: "Loading...",
+                    label: Strings.tr("common.loading"),
                     keys: null,
                     description: parsed.dir,
                     activatable: false,
@@ -612,7 +612,7 @@ PanelWindow {
                     icon: {
                         name: "common/circle-x"
                     },
-                    label: "Can't read this folder",
+                    label: Strings.tr("launcher.unreadable"),
                     keys: null,
                     description: Files.errorMessage || parsed.dir,
                     activatable: false,

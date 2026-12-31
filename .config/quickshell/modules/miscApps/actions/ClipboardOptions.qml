@@ -21,6 +21,14 @@ Column {
     // on that propagation at all.
     signal escapePressed
 
+    // On the Clip Collector gadget's board the text is ink on paper, so it
+    // can't come from the theme: a dark theme's light text would vanish.
+    readonly property bool gadget: Skins.gadgetTools
+    readonly property color ink: root.gadget ? "#2e2418" : Colors.md3.on_surface
+    readonly property color faintInk: root.gadget ? "#7a6446" : Colors.md3.on_surface_variant
+    readonly property color hoverFill: root.gadget ? Qt.rgba(0.45, 0.3, 0.1, 0.12) : Colors.md3.surface_container
+    readonly property color currentFill: root.gadget ? Qt.rgba(0.45, 0.3, 0.1, 0.24) : Colors.md3.surface_container_high
+
     width: 300
     spacing: 4
 
@@ -65,18 +73,18 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             height: parent.height
 
-            Rectangle {
+            Gloss {
                 anchors.fill: parent
                 radius: 6
-                color: Colors.md3.surface_container
+                color: root.gadget ? root.hoverFill : Colors.md3.surface_container
             }
 
             Text {
                 anchors.left: parent.left
                 anchors.leftMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Search clipboard..."
-                color: Colors.md3.on_surface_variant
+                text: Strings.tr("clip.search")
+                color: root.faintInk
                 font.pixelSize: 12
                 visible: searchInput.text.length === 0
             }
@@ -87,7 +95,7 @@ Column {
                 anchors.leftMargin: 8
                 anchors.rightMargin: 8
                 verticalAlignment: TextInput.AlignVCenter
-                color: Colors.md3.on_surface
+                color: root.ink
                 font.pixelSize: 12
                 clip: true
 
@@ -113,7 +121,7 @@ Column {
 
             IconToggleButton {
                 iconName: "common/x"
-                tooltipText: "Clear search"
+                tooltipText: Strings.tr("clip.clear")
                 onClicked: {
                     searchInput.text = "";
                     searchInput.forceActiveFocus();
@@ -125,19 +133,19 @@ Column {
 
             IconToggleButton {
                 iconName: "search/" + (Clipboard.filter === "text" ? "abc" : Clipboard.filter === "image" ? "image" : "filter-off")
-                tooltipText: Clipboard.filter === "text" ? "Filter: Text" : Clipboard.filter === "image" ? "Filter: Images" : "Filter: None"
+                tooltipText: Clipboard.filter === "text" ? Strings.tr("clip.filterText") : Clipboard.filter === "image" ? Strings.tr("clip.filterImage") : Strings.tr("clip.filterNone")
                 onClicked: root._cycleFilter()
             }
 
             IconToggleButton {
                 iconName: "search/" + (Clipboard.sortOrder === "asc" ? "sort-ascending" : "sort-descending")
-                tooltipText: Clipboard.sortOrder === "asc" ? "Order: Ascending" : "Order: Descending"
+                tooltipText: Clipboard.sortOrder === "asc" ? Strings.tr("clip.asc") : Strings.tr("clip.desc")
                 onClicked: Clipboard.sortOrder = Clipboard.sortOrder === "asc" ? "desc" : "asc"
             }
 
             IconToggleButton {
                 iconName: "search/" + (Clipboard.sortMode === "alphabetic" ? (Clipboard.sortOrder === "asc" ? "sort-a-z" : "sort-z-a") : (Clipboard.sortOrder === "asc" ? "sort-0-9" : "sort-9-0"))
-                tooltipText: Clipboard.sortMode === "alphabetic" ? "Sort: Alphabetic" : "Sort: Numeric"
+                tooltipText: Clipboard.sortMode === "alphabetic" ? Strings.tr("clip.alpha") : Strings.tr("clip.numeric")
                 onClicked: Clipboard.sortMode = Clipboard.sortMode === "alphabetic" ? "numeric" : "alphabetic"
             }
         }
@@ -175,8 +183,8 @@ Column {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             iconName: "common/trash"
-            label: "Clear"
-            tooltipText: "Wipe clipboard history"
+            label: Strings.tr("common.clear")
+            tooltipText: Strings.tr("clip.wipe")
             onClicked: Clipboard.clear()
         }
 
@@ -185,7 +193,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             rightPadding: 8
             text: root.entries.length === 0 ? "0 / 0" : (root.selectedIndex + 1) + " / " + root.entries.length
-            color: Colors.md3.on_surface_variant
+            color: root.faintInk
             font.pixelSize: 12
         }
     }
@@ -208,7 +216,7 @@ Column {
         Rectangle {
             anchors.fill: parent
             radius: 6
-            color: mouseArea.containsMouse ? Colors.md3.surface_container_high : "transparent"
+            color: mouseArea.containsMouse ? root.currentFill : "transparent"
 
             Behavior on color {
                 ColorAnimation {
@@ -261,7 +269,7 @@ Column {
         Rectangle {
             anchors.fill: parent
             radius: 16
-            color: mouseArea.containsMouse ? Colors.md3.surface_container_high : "transparent"
+            color: mouseArea.containsMouse ? root.currentFill : "transparent"
 
             Behavior on color {
                 ColorAnimation {
@@ -284,7 +292,7 @@ Column {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: labelButton.label
-                color: Colors.md3.on_surface_variant
+                color: root.faintInk
                 font.pixelSize: 11
             }
         }
@@ -321,7 +329,7 @@ Column {
         Rectangle {
             anchors.fill: parent
             radius: 6
-            color: delegate.ListView.isCurrentItem ? Colors.md3.surface_container_high : rowMouse.containsMouse ? Colors.md3.surface_container : "transparent"
+            color: delegate.ListView.isCurrentItem ? root.currentFill : rowMouse.containsMouse ? root.hoverFill : "transparent"
 
             Behavior on color {
                 ColorAnimation {
@@ -345,7 +353,7 @@ Column {
                     width: 28
                     anchors.verticalCenter: parent.verticalCenter
                     text: String(delegate.modelData.id)
-                    color: Colors.md3.on_surface_variant
+                    color: root.faintInk
                     font.pixelSize: 12
                     font.bold: true
                     elide: Text.ElideRight
@@ -354,8 +362,8 @@ Column {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: delegate.modelData.isImage && delegate.previewPath === ""
-                    text: "Loading image..."
-                    color: Colors.md3.on_surface_variant
+                    text: Strings.tr("clip.loadingImage")
+                    color: root.faintInk
                     font.pixelSize: 12
                     font.italic: true
                 }
@@ -365,7 +373,7 @@ Column {
                     visible: !delegate.modelData.isImage
                     width: content.width - 44
                     text: delegate.modelData.preview
-                    color: Colors.md3.on_surface
+                    color: root.ink
                     font.pixelSize: 12
                     elide: Text.ElideRight
                 }

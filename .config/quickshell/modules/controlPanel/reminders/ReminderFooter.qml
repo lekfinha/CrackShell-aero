@@ -23,19 +23,60 @@ Item {
     implicitHeight: 32
 
     signal addRequested
+    signal previous
+    signal next
 
-    readonly property int count: Reminders.count
+    property string pageLabel: ""
+    property int count: Reminders.count
+    property bool canAdd: true
 
-    Text {
+    // Page name and count on the left, with arrows to walk the pages. The
+    // pad can't grow to fit everything — it's a fixed sheet, and stretching
+    // it warps the paper — so it turns pages instead.
+    Row {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        color: Colors.md3.on_surface_variant
-        font.pixelSize: 12
-        text: root.count === 1 ? "1 reminder" : `${root.count} reminders`
+        spacing: 6
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "‹"
+            color: Skins.padInkSoft
+            font.pixelSize: 15
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -6
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.previous()
+            }
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            color: Skins.padInkSoft
+            font.pixelSize: 12
+            text: root.pageLabel.length > 0 ? `${root.pageLabel} · ${root.count}` : (root.count === 1 ? Strings.tr("rem.one") : `${root.count} ${Strings.tr("rem.many")}`)
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "›"
+            color: Skins.padInkSoft
+            font.pixelSize: 15
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -6
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.next()
+            }
+        }
     }
 
     Item {
         id: addButton
+        visible: root.canAdd
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: 28
@@ -47,8 +88,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: Colors.md3.on_surface
-            opacity: addMouse.containsMouse ? 0.12 : 0
+            color: "#20000000"
+            opacity: addMouse.containsMouse ? 1 : 0
             Behavior on opacity {
                 NumberAnimation {
                     duration: 120
@@ -60,7 +101,7 @@ Item {
             anchors.centerIn: parent
             name: "actions/circle-plus"
             size: 16
-            color: Colors.md3.on_surface
+            color: Skins.padInk
         }
 
         MouseArea {
@@ -74,7 +115,7 @@ Item {
 
     Tooltip {
         target: addButton
-        text: "New reminder"
+        text: Strings.tr("rem.new")
         edge: Edges.Top
     }
 }

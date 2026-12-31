@@ -1,0 +1,117 @@
+/* Windows 7 controls for Qt, in the wallpaper's colours: the twin of the Aero
+   half of gtk-colors.css. Loaded by qt6ct (Appearance > stylesheets). */
+
+QMenuBar, QToolBar, QStatusBar {
+    border: none;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{colors.surface_container_high.default.hex | lighten: 10.0}}, stop:0.49 {{colors.surface_container_high.default.hex | lighten: 3.0}},
+        stop:0.5 {{colors.surface_container.default.hex}}, stop:1 {{colors.surface_container_high.default.hex}});
+}
+QToolBar { spacing: 2px; padding: 2px; border-bottom: 1px solid {{colors.outline_variant.default.hex}}; }
+QMenuBar::item { padding: 4px 8px; background: transparent; }
+
+QPushButton, QComboBox, QTabBar::tab, QHeaderView::section {
+    color: {{colors.on_surface.default.hex}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{colors.surface_container_high.default.hex | lighten: 14.0}}, stop:0.49 {{colors.surface_container_high.default.hex | lighten: 6.0}},
+        stop:0.5 {{colors.surface_container_high.default.hex}}, stop:1 {{colors.surface_container_high.default.hex | lighten: 4.0}});
+}
+QPushButton, QComboBox {
+    border: 1px solid {{colors.outline.default.hex}};
+    border-radius: 3px;
+    padding: 4px 12px;
+}
+QPushButton:default { border-color: {{colors.primary.default.hex}}; }
+QPushButton:hover, QComboBox:hover, QTabBar::tab:hover:!selected, QHeaderView::section:hover,
+QToolButton:hover, QMenuBar::item:selected, QMenu::item:selected {
+    color: {{colors.on_primary_container.default.hex}};
+    border-color: {{colors.primary.default.hex}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{colors.primary_container.default.hex | lighten: 14.0}}, stop:0.49 {{colors.primary_container.default.hex | lighten: 6.0}},
+        stop:0.5 {{colors.primary_container.default.hex}}, stop:1 {{colors.primary_container.default.hex | lighten: 4.0}});
+}
+QPushButton:pressed, QPushButton:checked, QToolButton:pressed, QToolButton:checked {
+    color: {{colors.on_primary_container.default.hex}};
+    border-color: {{colors.primary.default.hex}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{colors.primary_container.default.hex | lighten: -8.0}}, stop:1 {{colors.primary_container.default.hex}});
+}
+QPushButton:disabled, QComboBox:disabled { color: {{colors.outline.default.hex}}; border-color: {{colors.outline_variant.default.hex}}; }
+QComboBox::drop-down { border: none; width: 20px; }
+QToolButton { border: 1px solid transparent; border-radius: 3px; padding: 3px; background: transparent; }
+
+QMenu { color: {{colors.on_surface.default.hex}}; background: {{colors.surface_container.default.hex}}; border: 1px solid {{colors.outline.default.hex}}; padding: 2px; }
+QMenu::item { padding: 4px 24px; border: 1px solid transparent; border-radius: 3px; }
+QMenu::item:disabled { color: {{colors.outline.default.hex}}; }
+QMenu::separator { height: 1px; margin: 3px 6px; background: {{colors.outline_variant.default.hex}}; }
+QToolTip { color: {{colors.on_surface.default.hex}}; background: {{colors.surface_container_high.default.hex}}; border: 1px solid {{colors.outline.default.hex}}; }
+
+QLineEdit {
+    border: 1px solid {{colors.outline.default.hex}};
+    border-radius: 2px;
+    padding: 3px;
+    background: {{colors.surface.default.hex}};
+}
+QLineEdit:focus { border-color: {{colors.primary.default.hex}}; }
+
+QTabBar::tab { border: 1px solid {{colors.outline.default.hex}}; padding: 5px 12px; }
+QTabBar::tab:selected { background: {{colors.surface.default.hex}}; }
+
+QHeaderView::section { border: none; border-right: 1px solid {{colors.outline_variant.default.hex}}; border-bottom: 1px solid {{colors.outline_variant.default.hex}}; padding: 3px 6px; }
+
+QProgressBar {
+    border: 1px solid {{colors.outline.default.hex}};
+    border-radius: 3px;
+    text-align: center;
+    background: {{colors.surface_container.default.hex}};
+}
+QProgressBar::chunk {
+    border-radius: 2px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{colors.primary_container.default.hex | lighten: 12.0}}, stop:0.49 {{colors.primary_container.default.hex | lighten: 2.0}},
+        stop:0.5 {{colors.primary_container.default.hex | lighten: -6.0}}, stop:1 {{colors.primary_container.default.hex | lighten: 12.0}});
+}
+
+QSlider::groove:horizontal { height: 4px; border: 1px solid {{colors.outline.default.hex}}; border-radius: 2px; background: {{colors.surface_container.default.hex}}; }
+QSlider::groove:vertical { width: 4px; border: 1px solid {{colors.outline.default.hex}}; border-radius: 2px; background: {{colors.surface_container.default.hex}}; }
+QSlider::sub-page:horizontal, QSlider::add-page:vertical { border: 1px solid {{colors.outline.default.hex}}; border-radius: 2px; background: {{colors.primary.default.hex}}; }
+QSlider::handle {
+    border: 1px solid {{colors.outline.default.hex}};
+    border-radius: 3px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{colors.surface_container_highest.default.hex | lighten: 18.0}}, stop:0.49 {{colors.surface_container_highest.default.hex | lighten: 8.0}},
+        stop:0.5 {{colors.surface_container_highest.default.hex}}, stop:1 {{colors.surface_container_highest.default.hex | lighten: 6.0}});
+}
+QSlider::handle:horizontal { width: 10px; margin: -7px 0; }
+QSlider::handle:vertical { height: 10px; margin: 0 -7px; }
+QSlider::handle:hover { border-color: {{colors.primary.default.hex}}; }
+
+QCheckBox::indicator, QRadioButton::indicator { width: 13px; height: 13px; border: 1px solid {{colors.outline.default.hex}}; background: {{colors.surface.default.hex}}; }
+QRadioButton::indicator { border-radius: 7px; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: {{colors.primary.default.hex}}; }
+QCheckBox::indicator:checked { image: url(/home/USUARIO/.config/qt6ct/qss/check.svg); }
+QCheckBox::indicator:indeterminate { background: {{colors.primary.default.hex}}; }
+QRadioButton::indicator:checked {
+    background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+        stop:0 {{colors.primary.default.hex}}, stop:0.55 {{colors.primary.default.hex}}, stop:0.65 {{colors.surface.default.hex}}, stop:1 {{colors.surface.default.hex}});
+}
+
+QScrollBar { background: {{colors.surface_container.default.hex}}; }
+QScrollBar:vertical { width: 14px; }
+QScrollBar:horizontal { height: 14px; }
+QScrollBar::handle { border: 1px solid {{colors.outline.default.hex}}; border-radius: 3px; margin: 1px; }
+QScrollBar::handle:vertical {
+    min-height: 28px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 {{colors.surface_container_highest.default.hex | lighten: 14.0}}, stop:0.49 {{colors.surface_container_highest.default.hex | lighten: 6.0}},
+        stop:0.5 {{colors.surface_container_highest.default.hex}}, stop:1 {{colors.surface_container_highest.default.hex | lighten: 4.0}});
+}
+QScrollBar::handle:horizontal {
+    min-width: 28px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{colors.surface_container_highest.default.hex | lighten: 14.0}}, stop:0.49 {{colors.surface_container_highest.default.hex | lighten: 6.0}},
+        stop:0.5 {{colors.surface_container_highest.default.hex}}, stop:1 {{colors.surface_container_highest.default.hex | lighten: 4.0}});
+}
+QScrollBar::handle:hover { border-color: {{colors.primary.default.hex}}; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }

@@ -33,5 +33,5 @@ DismissablePopup {
     }
 
     contentX: cachedContentX
-    contentY: cachedContentY
+    contentY: clampY(cachedContentY)
 }

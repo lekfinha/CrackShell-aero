@@ -122,7 +122,7 @@ Item {
     Text {
         anchors.centerIn: parent
         visible: !root.model || root.model.length === 0
-        text: "No results"
+        text: Strings.tr("launcher.noResults")
         color: Colors.md3.on_surface_variant
     }
 }

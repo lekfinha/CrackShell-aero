@@ -16,6 +16,13 @@ import qs.widgets
 // there was what caused the clipping, since the icon button was taller
 // than that line.
 //
+// Written on paper, so the row is a ruled line rather than a card: the
+// pad art behind it already is the surface, and a filled rounded
+// rectangle on top of it just looks like a sticker. Hover is a faint
+// wash of black instead of a lighter surface colour, for the same
+// reason every colour here comes from Skins.pad* — the theme's
+// on_surface is near-white and disappears on pale paper.
+//
 // The row itself is clickable to expand the description to full
 // wrapped text, but only when there's actually more to show —
 // Text.truncated (a real Qt property, not a guess from character
@@ -42,11 +49,11 @@ Item {
     readonly property color urgencyColor: {
         switch (reminder.urgency) {
         case "critical":
-            return Colors.md3.error;
+            return Skins.padOverdue;
         case "normal":
-            return Colors.md3.primary;
+            return "#3c6ea5";
         default:
-            return Colors.md3.secondary;
+            return Skins.padInkSoft;
         }
     }
 
@@ -56,7 +63,7 @@ Item {
     // its own unit formatting).
     function formatRemaining(ms) {
         if (ms <= 0)
-            return "Overdue";
+            return Strings.tr("rem.overdue");
         const totalSeconds = Math.floor(ms / 1000);
         if (totalSeconds < 60)
             return totalSeconds + "s";
@@ -66,7 +73,7 @@ Item {
         return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
     }
 
-    readonly property string countdownText: root.fired ? "Overdue" : formatRemaining(Reminders.remainingMs(reminder))
+    readonly property string countdownText: root.fired ? Strings.tr("rem.overdue") : formatRemaining(Reminders.remainingMs(reminder))
 
     implicitHeight: verticalPadding * 2 + countdownRow.height + lineSpacing + titleText.height + (hasDescription ? lineSpacing + descriptionText.height : 0)
 
@@ -91,15 +98,23 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 8
-        border.color: Colors.md3.outline_variant
-        border.width: 1
-        color: (rowHover.hovered && !actionMouse.containsMouse) ? Colors.md3.surface_container_highest : Colors.md3.surface_container_high
+        radius: 4
+        color: "#12000000"
+        opacity: (rowHover.hovered && !actionMouse.containsMouse) ? 1 : 0
         Behavior on opacity {
             NumberAnimation {
                 duration: 120
             }
         }
+    }
+
+    // The ruled line the next reminder is written under.
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 1
+        color: Skins.padRule
     }
 
     // Click zone for expand/collapse. No manual exclusion for the
@@ -144,7 +159,7 @@ Item {
             anchors.leftMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: 12
-            color: root.fired ? Colors.md3.error : Colors.md3.on_surface_variant
+            color: root.fired ? Skins.padOverdue : Skins.padInkSoft
             text: root.countdownText
         }
     }
@@ -160,7 +175,7 @@ Item {
         anchors.rightMargin: root.horizontalPadding
         elide: Text.ElideRight
         font.pixelSize: 13
-        color: Colors.md3.on_surface
+        color: Skins.padInk
         text: root.reminder.title
     }
 
@@ -175,7 +190,7 @@ Item {
         anchors.rightMargin: root.horizontalPadding
         visible: root.hasDescription
         font.pixelSize: 12
-        color: Colors.md3.on_surface_variant
+        color: Skins.padInkSoft
         text: root.reminder.description ?? ""
         wrapMode: root.expanded ? Text.Wrap : Text.NoWrap
         elide: root.expanded ? Text.ElideNone : Text.ElideRight
@@ -194,8 +209,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: Colors.md3.on_surface
-            opacity: actionMouse.containsMouse ? 0.12 : 0
+            color: "#20000000"
+            opacity: actionMouse.containsMouse ? 1 : 0
             Behavior on opacity {
                 NumberAnimation {
                     duration: 120
@@ -207,7 +222,7 @@ Item {
             anchors.centerIn: parent
             name: root.fired ? "actions/check" : "actions/x"
             size: 14
-            color: root.fired ? Colors.md3.primary : Colors.md3.on_surface_variant
+            color: root.fired ? "#3c6ea5" : Skins.padInkSoft
         }
 
         MouseArea {
@@ -221,6 +236,6 @@ Item {
 
     Tooltip {
         target: actionSlot
-        text: root.fired ? "Mark as done" : "Delete reminder"
+        text: root.fired ? Strings.tr("rem.done") : Strings.tr("rem.delete")
     }
 }

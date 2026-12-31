@@ -10,10 +10,11 @@ import qs.config
 Item {
     id: root
 
-    Rectangle {
+    GlassPane {
         anchors.fill: parent
         radius: 16
-        color: Colors.md3.surface_container
+        tint: Colors.md3.surface_container
+        glassOpacity: Aero.cardOpacity
         border.color: Colors.md3.primary
     }
 
@@ -34,54 +35,20 @@ Item {
         }
     }
 
-    // ---- Profile picture path ---------------------------------------------
-    // User-defined path from config (e.g. "~/.face" or an absolute path).
-    // Image.source needs a proper file:// URL, and QML doesn't expand "~",
-    // so both are handled here.
-
-    function resolvePath(path) {
-        const expanded = path.startsWith("~") ? Quickshell.env("HOME") + path.slice(1) : path;
-        return "file://" + expanded;
-    }
-
     Column {
         anchors.centerIn: parent
         spacing: 12
 
-        Item {
-            id: avatarContainer
-
-            width: 180
-            height: 180
+        // Was a circle cut out of the photo with a MultiEffect mask. Now
+        // it's the photo inside one of the Account User Picture frames,
+        // which is what Vista and 7 actually did — and which is why the
+        // frame has to know where its own hole is. FramedPicture reads that
+        // per frame; "none" gives back a plain square.
+        FramedPicture {
             anchors.horizontalCenter: parent.horizontalCenter
-
-            Image {
-                id: avatarImage
-                anchors.fill: parent
-                source: root.resolvePath(Settings.general.profilePicture)
-                fillMode: Image.PreserveAspectCrop
-                visible: false // excluded from normal compositing, used only as the mask's source texture
-            }
-
-            // Hidden circular shape whose alpha channel defines the mask.
-            // layer.enabled is required here — MultiEffect reads
-            // maskSource's alpha from a rendered texture, and a plain
-            // Rectangle has no texture of its own until it's explicitly
-            // layered.
-            Rectangle {
-                id: avatarMask
-                anchors.fill: parent
-                radius: width / 2
-                visible: false
-                layer.enabled: true
-            }
-
-            MultiEffect {
-                anchors.fill: parent
-                source: avatarImage
-                maskEnabled: true
-                maskSource: avatarMask
-            }
+            size: 180
+            source: Settings.general.profilePicture
+            radius: 12
         }
 
         Text {

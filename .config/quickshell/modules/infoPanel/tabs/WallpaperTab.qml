@@ -74,15 +74,28 @@ Item {
         }
 
         Wallpaper.Footer {
+            id: footer
+
             width: parent.width
             height: root.footerHeight
 
             currentWallpaperPath: Services.Wallpaper.currentWallpaper
             currentPage: grid.currentPage
             totalPages: grid.totalPages
+            settingsOpen: settings.open
 
             onPrevRequested: grid.prevPage()
             onNextRequested: grid.nextPage()
+            onSettingsRequested: settings.open = !settings.open
         }
+    }
+
+    // Declared outside the Column so the layout doesn't try to give this
+    // (full-screen) popup window a row of its own.
+    Wallpaper.SettingsPopup {
+        id: settings
+
+        target: footer.settingsButton
+        onDismissRequested: open = false
     }
 }

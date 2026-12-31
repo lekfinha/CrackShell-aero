@@ -195,7 +195,7 @@ Item {
         }
     }
 
-    Rectangle {
+    Gloss {
         id: card
         width: root.cardWidth
         implicitHeight: mainColumn.implicitHeight + root._padding * 2
@@ -247,7 +247,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                 }
 
-                Rectangle {
+                Gloss {
                     id: closeButton
                     width: 22
                     height: 22
@@ -347,7 +347,7 @@ Item {
                     id: actionsRepeater
                     model: root.actions
 
-                    Rectangle {
+                    Gloss {
                         id: actionChip
                         property bool isHovered: actionHover.containsMouse
                         required property var modelData

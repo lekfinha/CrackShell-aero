@@ -43,7 +43,7 @@ Item {
     }
 
     // --- header card ------------------------------------------------------
-    Rectangle {
+    Gloss {
         id: header
         anchors.top: parent.top
         anchors.left: parent.left
@@ -98,7 +98,7 @@ Item {
 
             Tooltip {
                 target: statusIcon
-                text: Bluetooth.bluetoothEnabled ? "Disable Bluetooth" : "Enable Bluetooth"
+                text: Strings.tr(Bluetooth.bluetoothEnabled ? "bt.turnOff" : "bt.turnOn")
             }
 
             // --- label: state, or connected device name -----------------------
@@ -113,14 +113,14 @@ Item {
                 color: Colors.md3.on_surface
                 text: {
                     if (!Bluetooth.bluetoothEnabled)
-                        return "Disabled";
+                        return Strings.tr("net.disabled");
                     // Bluetooth allows several simultaneous connections
                     // (mouse + headphones, say) — this shows the first
                     // one only, same simplification WifiSection makes
                     // for its single active network.
                     if (Bluetooth.connectedDevice)
                         return Bluetooth.connectedDevice.name;
-                    return "Enabled";
+                    return Strings.tr("net.enabled");
                 }
             }
 
@@ -166,7 +166,7 @@ Item {
 
             Tooltip {
                 target: reloadButton
-                text: "Refresh devices"
+                text: Strings.tr("bt.refresh")
             }
 
             // --- dropdown toggle (nerd font chevron, right → down) -----------
@@ -210,7 +210,7 @@ Item {
 
             Tooltip {
                 target: dropdownToggle
-                text: root.expanded ? "Hide devices" : "Show devices"
+                text: root.expanded ? Strings.tr("bt.hide") : Strings.tr("bt.show")
             }
         }
     }
@@ -233,7 +233,7 @@ Item {
             }
         }
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: Colors.md3.surface_container_high
@@ -268,8 +268,8 @@ Item {
                     anchors.left: parent.left
                     anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    systemIcon: deviceRow.modelData.icon || "bluetooth"
-                    systemIconFallback: "bluetooth"
+                    systemIcon: IconSet.forDevice(deviceRow.modelData.name, deviceRow.modelData.icon) || "bluetooth"
+                    name: "bluetooth/on"
                     size: 16
                 }
 
@@ -299,6 +299,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onClicked: Bluetooth.activateDevice(deviceRow.modelData)
                 }
             }
         }

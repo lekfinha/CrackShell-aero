@@ -6,6 +6,55 @@
 .config/yazi/theme.toml
 .config/hypr/state/
 
-# Ignore custom config file
+# Each machine has its own; config.default.json is what install.sh starts from
 .config/quickshell/config/config.json
+.config/hypr/config/monitors-generated.lua
 
+# Written by matugen with every wallpaper
+.config/cava/themes/matugen-colors
+.config/nvim/matugen.lua
+.config/qt5ct/colors/matugen.conf
+.config/qt6ct/colors/matugen.conf
+.config/qt6ct/qss/
+.config/superfile/theme/matugen.toml
+.config/kitty/current-theme.conf
+.config/kitty/themes/
+# Written by Preferences
+.config/kitty/opacity.conf
+
+# The art pack (install.sh unpacks it here)
+/.config/quickshell/assets/icons/calendar
+/.config/quickshell/assets/icons/cerulean
+/.config/quickshell/assets/icons/clock
+/.config/quickshell/assets/icons/countdown
+/.config/quickshell/assets/icons/datecard
+/.config/quickshell/assets/icons/flipclock
+/.config/quickshell/assets/icons/frames
+/.config/quickshell/assets/icons/gadgets
+/.config/quickshell/assets/icons/gauges
+/.config/quickshell/assets/icons/goo
+/.config/quickshell/assets/icons/half-life-2
+/.config/quickshell/assets/icons/headspace
+/.config/quickshell/assets/icons/media/aero
+/.config/quickshell/assets/icons/media/mining.gif
+/.config/quickshell/assets/icons/nature
+/.config/quickshell/assets/icons/netmeter
+/.config/quickshell/assets/icons/nfs
+/.config/quickshell/assets/icons/nfsgauge
+/.config/quickshell/assets/icons/nyan/apple
+/.config/quickshell/assets/icons/nyan/aurora
+/.config/quickshell/assets/icons/nyan/bw
+/.config/quickshell/assets/icons/nyan/classic
+/.config/quickshell/assets/icons/nyan/disco
+/.config/quickshell/assets/icons/nyan/lovely
+/.config/quickshell/assets/icons/optik
+/.config/quickshell/assets/icons/reminderpad
+/.config/quickshell/assets/icons/weather/aero
+/.config/quickshell/assets/icons/weather/art
+/.config/quickshell/assets/icons/windows
+/.config/quickshell/assets/sounds
+/.local/share/icons/CrackShell-Aero/256x256
+/.local/share/icons/Windows7-Aero-Cursors
+/extras
+/grub/themes
+/sddm/win7welcome

@@ -14,7 +14,7 @@ Item {
 
     signal actionTriggered
 
-    Rectangle {
+    Gloss {
         id: chip
         anchors.centerIn: parent
         width: 32

@@ -1,270 +1,560 @@
 [
   {
     "category": "Apps",
+    "es": "Aplicaciones",
     "column": 1,
     "index": 1,
     "shortcuts": [
       {
-        "keybind": ["SUPER", "T"],
+        "keybind": [
+          "SUPER",
+          "T"
+        ],
         "description": "Terminal"
       },
       {
-        "keybind": ["SUPER", "E"],
-        "description": "File Manager"
+        "keybind": [
+          "SUPER",
+          "E"
+        ],
+        "description": "File Manager",
+        "es": "Archivos"
       },
       {
-        "keybind": ["SUPER", "Z"],
-        "description": "Browser"
+        "keybind": [
+          "SUPER",
+          "Z"
+        ],
+        "description": "Browser",
+        "es": "Navegador"
       },
       {
-        "keybind": ["SUPER", "D"],
+        "keybind": [
+          "SUPER",
+          "D"
+        ],
         "description": "Discord"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "W"],
-        "description": "Office software"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "W"
+        ],
+        "description": "Office software",
+        "es": "Ofimática"
       },
       {
-        "keybind": ["SUPER", "SPACE"],
-        "description": "App Launcher"
+        "keybind": [
+          "SUPER",
+          "SPACE"
+        ],
+        "description": "App Launcher",
+        "es": "Lanzador"
       },
       {
-        "keybind": ["SUPER", "."],
-        "description": "Emoji Picker"
+        "keybind": [
+          "SUPER",
+          "."
+        ],
+        "description": "Emoji Picker",
+        "es": "Emojis"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "."],
-        "description": "Nerd Font Glyphs"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "."
+        ],
+        "description": "Nerd Font Glyphs",
+        "es": "Glifos Nerd Font"
       },
       {
-        "keybind": ["SUPER", "V"],
-        "description": "Clipboard menu"
+        "keybind": [
+          "SUPER",
+          "V"
+        ],
+        "description": "Clipboard menu",
+        "es": "Portapapeles"
       },
-            {
-        "keybind": ["CTRL", "SUPER", "V"],
-        "description": "Volume mixer"
+      {
+        "keybind": [
+          "CTRL",
+          "SUPER",
+          "V"
+        ],
+        "description": "Volume mixer",
+        "es": "Mezclador de volumen"
       },
-            {
-        "keybind": ["CTRL", "SUPER", "W"],
-        "description": "Network Manager"
+      {
+        "keybind": [
+          "CTRL",
+          "SUPER",
+          "W"
+        ],
+        "description": "Network Manager",
+        "es": "Redes"
       }
     ]
   },
   {
     "category": "Shell",
+    "es": "Shell",
     "column": 1,
     "index": 2,
     "shortcuts": [
       {
-        "keybind": ["SUPER", "Enter"],
-        "description": "Toggle cheat sheet"
+        "keybind": [
+          "SUPER",
+          "Enter"
+        ],
+        "description": "Toggle cheat sheet",
+        "es": "Esta hoja de atajos"
       },
       {
-        "keybind": ["SHIFT", "F4"],
-        "description": "Toggle touch devices"
+        "keybind": [
+          "SHIFT",
+          "F4"
+        ],
+        "description": "Toggle touch devices",
+        "es": "Activar o no lo táctil"
       },
       {
-        "keybind": ["SUPER", "B"],
-        "description": "Bar"
+        "keybind": [
+          "SUPER",
+          "B"
+        ],
+        "description": "Bar",
+        "es": "Barra"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "B"],
-        "description": "Kill bar"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "B"
+        ],
+        "description": "Kill bar",
+        "es": "Cerrar la barra"
       },
       {
-        "keybind": ["SUPER", "W"],
-        "description": "Toggle wallpaper selector"
+        "keybind": [
+          "SUPER",
+          "CTRL",
+          "B"
+        ],
+        "description": "Toggle bar on this monitor",
+        "es": "Barra en este monitor"
       },
       {
-        "keybind": ["SUPER", "M"],
-        "description": "Toggle media controls"
+        "keybind": [
+          "SHIFT",
+          "F8"
+        ],
+        "description": "Display manager",
+        "es": "Pantallas"
       },
       {
-        "keybind": ["SUPER", "N"],
-        "description": "Toggle notification center"
+        "keybind": [
+          "SUPER",
+          "W"
+        ],
+        "description": "Toggle wallpaper selector",
+        "es": "Fondos de pantalla"
       },
       {
-        "keybind": ["SUPER", "K"],
-        "description": "Toggle on-screen keyboard"
+        "keybind": [
+          "SUPER",
+          "M"
+        ],
+        "description": "Toggle media controls",
+        "es": "Reproductor"
+      },
+      {
+        "keybind": [
+          "SUPER",
+          "N"
+        ],
+        "description": "Toggle notification center",
+        "es": "Notificaciones"
+      },
+      {
+        "keybind": [
+          "SUPER",
+          "K"
+        ],
+        "description": "Toggle on-screen keyboard",
+        "es": "Teclado en pantalla"
+      },
+      {
+        "keybind": [
+          "SUPER",
+          "Q"
+        ],
+        "description": "Restart the shell",
+        "es": "Reiniciar la shell"
       }
     ]
   },
   {
     "category": "Windows",
+    "es": "Ventanas",
     "column": 2,
     "index": 1,
-    "shortcuts": [ 
+    "shortcuts": [
       {
-        "keybind": ["SUPER", "LMB"],
-        "description": "Move"
+        "keybind": [
+          "SUPER",
+          "LMB"
+        ],
+        "description": "Move",
+        "es": "Mover"
       },
       {
-        "keybind": ["SUPER", "RMB"],
-        "description": "Resize"
+        "keybind": [
+          "SUPER",
+          "RMB"
+        ],
+        "description": "Resize",
+        "es": "Cambiar el tamaño"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "HORIZONTAL"],
-        "description": "Move in direction"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "HORIZONTAL"
+        ],
+        "description": "Move in direction",
+        "es": "Mover en esa dirección"
       },
       {
-        "keybind": ["SUPER", "ALT", "HORIZONTAL"],
-        "description": "Resize with direction"
+        "keybind": [
+          "SUPER",
+          "ALT",
+          "HORIZONTAL"
+        ],
+        "description": "Resize with direction",
+        "es": "Tamaño en esa dirección"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "VERTICAL"],
-        "description": "Send to workspace up/down"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "VERTICAL"
+        ],
+        "description": "Send to workspace up/down",
+        "es": "Enviar al espacio de arriba/abajo"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "#"],
-        "description": "Send to workspace #"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "#"
+        ],
+        "description": "Send to workspace #",
+        "es": "Enviar al espacio n.º"
       },
       {
-        "keybind": ["SUPER", "HORIZONTAL"],
-        "description": "Focus in direction"
+        "keybind": [
+          "SUPER",
+          "HORIZONTAL"
+        ],
+        "description": "Focus in direction",
+        "es": "Foco en esa dirección"
       },
       {
-        "keybind": ["SUPER", "C"],
-        "description": "Close"
+        "keybind": [
+          "SUPER",
+          "C"
+        ],
+        "description": "Close",
+        "es": "Cerrar"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "C"],
-        "description": "Force close"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "C"
+        ],
+        "description": "Force close",
+        "es": "Forzar cierre"
       },
       {
-        "keybind": ["SUPER", "ALT", "F"],
-        "description": "Float"
+        "keybind": [
+          "SUPER",
+          "ALT",
+          "F"
+        ],
+        "description": "Float",
+        "es": "Flotante"
       },
       {
-        "keybind": ["SUPER", "F"],
-        "description": "Fullscreen"
+        "keybind": [
+          "SUPER",
+          "F"
+        ],
+        "description": "Fullscreen",
+        "es": "Pantalla completa"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "F"],
-        "description": "Fullscreen spoof"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "F"
+        ],
+        "description": "Fullscreen spoof",
+        "es": "Pantalla completa fingida"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "M"],
-        "description": "Maximize"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "M"
+        ],
+        "description": "Maximize",
+        "es": "Maximizar"
       },
       {
-        "keybind": ["SUPER", "P"],
-        "description": "Pin"
+        "keybind": [
+          "SUPER",
+          "P"
+        ],
+        "description": "Pin",
+        "es": "Fijar"
       },
-     {
-        "keybind": ["SUPER", "SHIFT", "S"],
-        "description": "Send to scratchpad"
+      {
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "S"
+        ],
+        "description": "Send to scratchpad",
+        "es": "Enviar al espacio oculto"
       }
     ]
   },
   {
     "category": "Workspaces",
+    "es": "Espacios",
     "column": 2,
     "index": 2,
     "shortcuts": [
       {
-        "keybind": ["SUPER", "VERTICAL"],
-        "description": "Focus up/down"
+        "keybind": [
+          "SUPER",
+          "VERTICAL"
+        ],
+        "description": "Focus up/down",
+        "es": "Ir arriba/abajo"
       },
       {
-        "keybind": ["SUPER", "Scroll VERTICAL"],
-        "description": "Focus up/down"
+        "keybind": [
+          "SUPER",
+          "Scroll VERTICAL"
+        ],
+        "description": "Focus up/down",
+        "es": "Ir arriba/abajo"
       },
       {
-        "keybind": ["SUPER", "#"],
-        "description": "Focus workspace #"
+        "keybind": [
+          "SUPER",
+          "#"
+        ],
+        "description": "Focus workspace #",
+        "es": "Ir al espacio n.º"
       },
       {
-        "keybind": ["SUPER", "S"],
-        "description": "Toggle scratchpad"
+        "keybind": [
+          "SUPER",
+          "S"
+        ],
+        "description": "Toggle scratchpad",
+        "es": "Espacio oculto"
+      },
+      {
+        "keybind": [
+          "SUPER",
+          "G"
+        ],
+        "description": "Carousel / mosaic",
+        "es": "Carrusel / mosaico"
       }
     ]
   },
   {
     "category": "Media",
+    "es": "Multimedia",
     "column": 3,
     "index": 1,
     "shortcuts": [
       {
-        "keybind": ["PRINT"],
-        "description": "Screenshot screen"
+        "keybind": [
+          "PRINT"
+        ],
+        "description": "Screenshot screen",
+        "es": "Captura de la pantalla"
       },
       {
-        "keybind": ["SUPER", "PRINT"],
-        "description": "Screenshot window"
+        "keybind": [
+          "SUPER",
+          "PRINT"
+        ],
+        "description": "Screenshot window",
+        "es": "Captura de la ventana"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "PRINT"],
-        "description": "Screenshot region"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "PRINT"
+        ],
+        "description": "Screenshot region",
+        "es": "Captura de una región"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "P"],
-        "description": "Pick color"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "P"
+        ],
+        "description": "Pick color",
+        "es": "Cuentagotas"
       },
       {
-        "keybind": ["SHIFT", "F9"],
-        "description": "Previous wallpaper"
+        "keybind": [
+          "SHIFT",
+          "Mute"
+        ],
+        "description": "Mute microphone",
+        "es": "Silenciar el micrófono"
       },
       {
-        "keybind": ["SHIFT", "F11"],
-        "description": "Next wallpaper"
+        "keybind": [
+          "SHIFT",
+          "F9"
+        ],
+        "description": "Previous wallpaper",
+        "es": "Fondo anterior"
       },
       {
-        "keybind": ["SUPER", "+"],
-        "description": "Zoom in"
+        "keybind": [
+          "SHIFT",
+          "F11"
+        ],
+        "description": "Next wallpaper",
+        "es": "Fondo siguiente"
       },
       {
-        "keybind": ["SUPER", "-"],
-        "description": "Zoom out"
+        "keybind": [
+          "SUPER",
+          "+"
+        ],
+        "description": "Zoom in",
+        "es": "Acercar"
       },
       {
-        "keybind": ["SUPER", "R"],
-        "description": "Toggle screen recording"
+        "keybind": [
+          "SUPER",
+          "-"
+        ],
+        "description": "Zoom out",
+        "es": "Alejar"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "R"],
-        "description": "Toggle region recording"
+        "keybind": [
+          "SUPER",
+          "R"
+        ],
+        "description": "Toggle screen recording",
+        "es": "Grabar la pantalla"
+      },
+      {
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "R"
+        ],
+        "description": "Toggle region recording",
+        "es": "Grabar una región"
       }
     ]
   },
   {
     "category": "Session",
+    "es": "Sesión",
     "column": 3,
     "index": 2,
     "shortcuts": [
       {
-        "keybind": ["SHIFT", "F2"],
-        "description": "Set minimum brightness"
+        "keybind": [
+          "SHIFT",
+          "F2"
+        ],
+        "description": "Set minimum brightness",
+        "es": "Brillo al mínimo"
       },
       {
-        "keybind": ["SHIFT", "F3"],
-        "description": "Set maximum brightness"
+        "keybind": [
+          "SHIFT",
+          "F3"
+        ],
+        "description": "Set maximum brightness",
+        "es": "Brillo al máximo"
       },
       {
-        "keybind": ["SUPER", "L"],
-        "description": "Lock"
+        "keybind": [
+          "SUPER",
+          "L"
+        ],
+        "description": "Lock",
+        "es": "Bloquear"
       },
       {
-        "keybind": ["SUPER", "SHIFT", "L"],
-        "description": "Suspend"
+        "keybind": [
+          "SUPER",
+          "SHIFT",
+          "L"
+        ],
+        "description": "Suspend",
+        "es": "Suspender"
       },
       {
-        "keybind": ["SUPER", "Esc"],
-        "description": "Power menu"
+        "keybind": [
+          "CTRL",
+          "SHIFT",
+          "ESC"
+        ],
+        "description": "Task manager",
+        "es": "Administrador de tareas"
+      },
+      {
+        "keybind": [
+          "SUPER",
+          "Esc"
+        ],
+        "description": "Power menu",
+        "es": "Menú de apagado"
       }
     ]
   },
   {
     "category": "Gestures",
+    "es": "Gestos",
     "column": 3,
     "index": 3,
     "shortcuts": [
       {
-        "keybind": ["SWIPE HORIZONTAL"],
-        "description": "Swipe windows in direction"
+        "keybind": [
+          "SWIPE HORIZONTAL"
+        ],
+        "description": "Swipe windows in direction",
+        "es": "Pasar entre ventanas"
       },
       {
-        "keybind": ["SWIPE VERTICAL"],
-        "description": "Swipe workspaces in direction"
+        "keybind": [
+          "SWIPE VERTICAL"
+        ],
+        "description": "Swipe workspaces in direction",
+        "es": "Pasar entre espacios"
       }
     ]
   }

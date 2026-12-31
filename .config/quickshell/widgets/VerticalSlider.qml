@@ -26,11 +26,14 @@ Item {
     property real trackWidth: 4
     property real trackRadius: trackWidth / 2
     property real handleRadius: 6
+    property color fillColor: Colors.md3.primary
+    property color trackColor: Colors.md3.surface_container_highest
     property real handleHoverScale: 1.35
 
     readonly property bool dragging: dragArea.pressed
 
     signal moved(real value)
+    signal doubleClicked
 
     implicitWidth: Math.max(trackWidth, handleRadius * 2 * handleHoverScale)
     implicitHeight: length
@@ -42,35 +45,35 @@ Item {
     readonly property real handleY: height - progress * height
 
     // --- unfilled portion: top segment, above the handle -------------------
-    Rectangle {
+    Gloss {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 0
         width: root.trackWidth
         height: root.handleY
         radius: root.trackRadius
-        color: Colors.md3.surface_container_highest
+        color: root.trackColor
     }
 
     // --- filled portion: bottom segment, below the handle -------------------
-    Rectangle {
+    Gloss {
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.handleY
         width: root.trackWidth
         height: root.height - root.handleY
         radius: root.trackRadius
-        color: Colors.md3.primary
+        color: root.fillColor
     }
 
     // --- handle, grows on hover/drag (hover scoped to the handle itself,
     //     same pattern as the seekbar) ---------------------------------------
-    Rectangle {
+    Gloss {
         id: handle
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.handleY - root.handleRadius
         width: root.handleRadius * 2
         height: root.handleRadius * 2
         radius: root.handleRadius
-        color: Colors.md3.primary
+        color: root.fillColor
         scale: (handleHoverArea.hovered || root.dragging) ? root.handleHoverScale : 1.0
 
         Behavior on scale {
@@ -110,6 +113,8 @@ Item {
             root.value = valueFromY(mouse.y);
             root.moved(root.value);
         }
+
+        onDoubleClicked: root.doubleClicked()
 
         onPositionChanged: mouse => {
             if (pressed) {

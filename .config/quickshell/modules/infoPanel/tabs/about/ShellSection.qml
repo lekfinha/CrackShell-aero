@@ -1,8 +1,9 @@
 import QtQuick
+import Quickshell
 import qs.config
 import qs.widgets
 
-// Shell info section of the About tab: placeholder logo, name, website
+// Shell info section of the About tab: logo, name, website
 // link, and docs/github chips. All data is hardcoded for now. LinkChip is
 // a neighboring file in this same folder, auto-imported by QML.
 Item {
@@ -12,38 +13,47 @@ Item {
     // All links point at the same repo for now since docs don't exist yet —
     // update shellDocsUrl once there's somewhere real for it to point.
 
-    readonly property string shellName: "CrackShell"
+    readonly property string shellName: "CrackShell Aero"
     readonly property string shellWebsite: "https://github.com/CaldeCrack/CrackShell"
     readonly property string shellDocsUrl: "https://github.com/CaldeCrack/CrackShell"
     readonly property string shellGithubUrl: "https://github.com/CaldeCrack/CrackShell"
 
-    Rectangle {
+    GlassPane {
         anchors.fill: parent
         radius: 16
-        color: Colors.md3.surface_container
+        tint: Colors.md3.surface_container
+        glassOpacity: Aero.cardOpacity
         border.color: Colors.md3.primary
     }
 
     Row {
         id: contentRow
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 12
         spacing: 16
 
-        Icon {
-            id: shellLogoPlaceholder
+        // Sized to the card rather than fixed at 160: the old pair
+        // forced a 160px logo into a card that may be shorter and it spilled over
+        // the sections above and below.
+        Image {
+            id: shellLogo
             anchors.verticalCenter: parent.verticalCenter
-            width: 160
-            height: 160
-            name: "logo"
-            size: 40
-            tint: false
+            width: Math.min(160, parent.height)
+            height: width
+            source: Quickshell.shellDir + "/assets/icons/logo.png"
+            sourceSize: Qt.size(512, 512)
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
         }
 
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - shellLogoPlaceholder.width - parent.spacing
-            spacing: 36
+            width: parent.width - shellLogo.width - parent.spacing
+            // Was 36. The card lost height when Preferences joined the
+            // column, and this gap alone pushed the title out of the top of
+            // it. Tightening the stack is what makes the content fit; the
+            // logo beside it is already sized to the card.
+            spacing: 12
 
             Text {
                 text: root.shellName

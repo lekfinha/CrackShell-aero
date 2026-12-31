@@ -149,7 +149,7 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "common/refresh"
             label: root.source.fetching ? "Fetching..." : ""
-            tooltipText: "Refetch data"
+            tooltipText: Strings.tr("common.refetch")
             enabled: !root.source.fetching
             onClicked: root.source.fetch()
         }
@@ -159,7 +159,7 @@ Column {
             anchors.leftMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             visible: root.source.lastFetchedAt !== null
-            text: root.source.lastFetchedAt !== null ? Qt.formatDateTime(root.source.lastFetchedAt, "MMM d, hh:mm") : ""
+            text: root.source.lastFetchedAt !== null ? root.source.lastFetchedAt.toLocaleString(Strings.locale, "d MMM, hh:mm") : ""
             color: Colors.md3.on_surface_variant
             font.pixelSize: 12
         }
@@ -193,7 +193,7 @@ Column {
         implicitHeight: 24
         opacity: enabled ? 1 : 0.5
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: mouseArea.containsMouse ? Colors.md3.surface_container_high : "transparent"
@@ -252,7 +252,7 @@ Column {
 
         readonly property bool hovered: mouseArea.containsMouse
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             anchors.margins: 2
             radius: 6

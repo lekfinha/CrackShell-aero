@@ -8,7 +8,8 @@ post_hook = 'pkill -USR1 cava'
 [templates.gtk3]
 input_path = './templates/gtk-colors.css'
 output_path = '~/.config/gtk-3.0/colors.css'
-post_hook = 'gsettings set org.gnome.desktop.interface gtk-theme ""; gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-{{mode}}'
+# Without adw-gtk-theme installed GTK would fall back to its light theme.
+post_hook = 't=adw-gtk3-{{mode}}; t=${t%-light}; [ -d /usr/share/themes/$t ] || t=Adwaita; gsettings set org.gnome.desktop.interface gtk-theme ""; gsettings set org.gnome.desktop.interface gtk-theme $t'
 
 [templates.gtk4]
 input_path = './templates/gtk-colors.css'
@@ -18,6 +19,13 @@ post_hook = '~/.config/matugen/post-hook-scripts/gtk-themes-reload.sh'
 [templates.hyprland]
 input_path = './templates/hyprland-colors.lua'
 output_path = '~/.config/hypr/colors.lua'
+
+[templates.kde]
+input_path = './templates/kde.colors'
+output_path = '~/.local/share/color-schemes/Matugen.colors'
+# Outside Plasma, KDE programs load Breeze unless a scheme is named; and they
+# take their icons from here, not from qt6ct.
+post_hook = 'kwriteconfig6 --file kdeglobals --group UiSettings --key ColorScheme Matugen; kwriteconfig6 --file kdeglobals --group Icons --key Theme CrackShell-Aero'
 
 [templates.kitty]
 input_path = './templates/kitty-colors.conf'
@@ -80,6 +88,14 @@ output_path = '~/.config/qt5ct/colors/matugen.conf'
 [templates.qt6ct]
 input_path = './templates/qtct-colors.conf'
 output_path = '~/.config/qt6ct/colors/matugen.conf'
+
+[templates.qt_aero]
+input_path = './templates/qt-aero.qss'
+output_path = '~/.config/qt6ct/qss/aero.qss'
+
+[templates.qt_check]
+input_path = './templates/qt-check.svg'
+output_path = '~/.config/qt6ct/qss/check.svg'
 
 [templates.superfile]
 input_path = './templates/superfile.toml'

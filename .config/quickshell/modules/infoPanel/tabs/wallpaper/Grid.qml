@@ -227,7 +227,7 @@ Item {
 
     Text {
         anchors.centerIn: parent
-        text: "No wallpapers found"
+        text: Strings.tr("wall.none")
         color: Colors.md3.on_surface_variant
         visible: root.pagedWallpapers.length === 0
     }

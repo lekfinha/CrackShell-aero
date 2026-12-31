@@ -1,0 +1,111 @@
+{
+    "bar": {
+        "glassOpacity": 0.55,
+        "height": 30,
+        "hiddenScreens": [],
+        "margin": 0,
+        "position": "top",
+        "radius": 8,
+        "spacing": 4
+    },
+    "countdown": {
+        "label": "Año nuevo",
+        "target": "2027-01-01"
+    },
+    "displays": {
+        "layout": []
+    },
+    "general": {
+        "language": "en",
+        "profileFrame": "violet",
+        "profilePicture": "",
+        "terminal": "kitty",
+        "wallpaperDir": "~/.config/shared-assets/wallpapers",
+        "workspaceLayout": "scrolling"
+    },
+    "media": {
+        "headspaceScreen": "spectrum",
+        "presetDir": "~/.local/share/milkdrop/presets",
+        "scrim": 0.35,
+        "seekbar": "nyan-aurora",
+        "skin": "default",
+        "spectrum": "none",
+        "textureDir": "~/.local/share/milkdrop/textures",
+        "visualizer": true,
+        "visualizerBin": "lactea",
+        "visualizerFavourites": [],
+        "visualizerInterval": 5,
+        "visualizerMatch": "lactea",
+        "visualizerMode": "interval"
+    },
+    "network": {
+        "historySamples": 60,
+        "sampleIntervalMs": 1000
+    },
+    "panel": {
+        "cardOpacity": 0.15,
+        "glassOpacity": 0.47
+    },
+    "pomodoro": {
+        "blocks": 4,
+        "deadline": 0,
+        "longBreakMinutes": 15,
+        "pausedRemaining": 0,
+        "phaseIndex": 0,
+        "shortBreakMinutes": 5,
+        "workMinutes": 25
+    },
+    "shortcutsWindow": {
+        "horizontalMargin": 24,
+        "verticalMargin": 24
+    },
+    "skins": {
+        "analogClock": "aero-pink",
+        "calendarPanel": "aurora-night",
+        "countdownSheet": "blue",
+        "dashboard": "nfs",
+        "dateCard": "grass",
+        "digitalClock": "flip-down",
+        "iconSet": "windows",
+        "nfsGauge": "warp",
+        "reminderPad": "yellow",
+        "tools": "gadget",
+        "volume": "gadget"
+    },
+    "superProductivity": {
+        "backupFolder": "~/.config/superProductivity/backups",
+        "syncPath": ""
+    },
+    "timeTab": {
+        "hiddenModules": [],
+        "layout": [
+            [
+                "calendar"
+            ],
+            [
+                "countdown",
+                "digital"
+            ],
+            [
+                "datecard",
+                "analog"
+            ]
+        ]
+    },
+    "wallpaper": {
+        "recolorEvery": 1,
+        "rotateSeconds": 10
+    },
+    "weather": {
+        "coords": "",
+        "location": "",
+        "units": "metric"
+    },
+    "workspaceOverlay": {
+        "columns": 3,
+        "horizontalMargin": 24,
+        "tileHeight": 130,
+        "tileWidth": 200,
+        "verticalMargin": 24
+    }
+}

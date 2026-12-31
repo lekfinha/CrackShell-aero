@@ -35,7 +35,7 @@ PanelWindow {
         bottom: true
     }
     exclusionMode: ExclusionMode.Ignore
-    margins.bottom: 16
+    margins.bottom: Settings.barBottomInset + 16
 
     color: "transparent"
     visible: false

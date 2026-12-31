@@ -150,3 +150,145 @@
 
 /* ── Source ───────────────────────────────────────────────────────────────── */
 @define-color source_color          {{colors.source_color.default.hex}};
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Windows 7 controls, in the wallpaper's colours. Read by GTK 3 and GTK 4, so
+   only what both understand. No title bar buttons: windows are Hyprland's.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+window.background { background-color: alpha(@surface_dim, 0.86); color: @on_surface; }
+
+headerbar, .titlebar, toolbar, menubar, actionbar, searchbar > revealer > box, statusbar {
+    color: @on_surface;
+    /* Opaque: in a dialog there is nothing painted behind the header. */
+    background-color: mix(@surface_dim, @primary, 0.10);
+    background-image: linear-gradient(to bottom, alpha(white, 0.26), alpha(white, 0.09) 49%, alpha(black, 0.05) 50%, alpha(white, 0.05));
+    border-color: alpha(@outline, 0.55);
+    box-shadow: inset 0 1px alpha(white, 0.28);
+}
+
+button, spinbutton, combobox > box > button {
+    color: @on_surface;
+    border: 1px solid alpha(@outline, 0.85);
+    border-radius: 3px;
+    background-color: @surface_container_high;
+    background-image: linear-gradient(to bottom, alpha(white, 0.30), alpha(white, 0.13) 49%, alpha(black, 0.07) 50%, alpha(white, 0.06));
+    box-shadow: inset 0 0 0 1px alpha(white, 0.16);
+    text-shadow: none;
+}
+button:hover {
+    border-color: @primary;
+    background-color: mix(@surface_container_high, @primary, 0.38);
+    box-shadow: inset 0 0 0 1px alpha(white, 0.28), 0 0 4px alpha(@primary, 0.45);
+}
+button:active, button:checked {
+    border-color: @primary;
+    background-color: mix(@surface_container_high, @primary, 0.52);
+    background-image: linear-gradient(to bottom, alpha(black, 0.22), alpha(black, 0.05) 49%, alpha(black, 0.16) 50%, alpha(white, 0.10));
+    box-shadow: inset 0 1px 3px alpha(black, 0.45);
+}
+button:disabled { color: alpha(@on_surface, 0.45); background-color: @surface_container; }
+button.suggested-action { color: @on_primary_container; background-color: @primary_container; border-color: @primary; }
+button.destructive-action { color: @on_error_container; background-color: @error_container; border-color: @error; }
+/* Toolbar buttons only show their glass under the pointer. */
+button.flat:not(:hover):not(:checked):not(:active), toolbar button:not(:hover):not(:checked):not(:active) {
+    background-color: transparent; background-image: none; border-color: transparent; box-shadow: none;
+}
+
+/* The file chooser's side bar, or it keeps the base theme's colour. */
+.sidebar, placessidebar, placessidebar list { color: @on_surface; background-color: @surface_container_low; }
+
+entry, spinbutton, textview, iconview, treeview.view, .view {
+    color: @on_surface;
+    background-color: @surface;
+}
+entry, spinbutton {
+    background-image: none;
+    border: 1px solid @outline;
+    border-radius: 2px;
+    box-shadow: inset 0 1px 2px alpha(black, 0.30);
+}
+entry:focus, entry:focus-within { border-color: @primary; box-shadow: inset 0 1px 2px alpha(black, 0.30), 0 0 4px alpha(@primary, 0.6); }
+
+.view:selected, iconview:selected, treeview.view:selected, row:selected, menuitem:hover, modelbutton:hover {
+    color: @on_surface;
+    background-color: alpha(@primary, 0.30);
+    background-image: linear-gradient(to bottom, alpha(white, 0.22), alpha(white, 0.04));
+    border-radius: 3px;
+}
+selection, entry selection, textview text selection { color: @on_primary; background-color: @primary; }
+
+treeview.view header button {
+    border-width: 0 1px 1px 0; border-radius: 0; font-weight: normal;
+}
+
+check, radio {
+    color: @primary;
+    border: 1px solid @outline;
+    background-color: @surface;
+    background-image: linear-gradient(135deg, alpha(black, 0.18), alpha(white, 0.18));
+    box-shadow: inset 0 0 0 1px alpha(white, 0.14);
+}
+check { border-radius: 1px; }
+check:hover, radio:hover { border-color: @primary; box-shadow: 0 0 4px alpha(@primary, 0.6); }
+check:checked, radio:checked { color: @primary; background-color: @surface; }
+
+scrollbar { background-color: alpha(@surface_container, 0.7); }
+scrollbar slider {
+    min-width: 10px; min-height: 28px;
+    margin: 1px; border: 1px solid alpha(@outline, 0.8); border-radius: 3px;
+    background-color: @surface_container_highest;
+    background-image: linear-gradient(to right, alpha(white, 0.28), alpha(white, 0.10) 49%, alpha(black, 0.08) 50%, alpha(white, 0.05));
+}
+scrollbar.horizontal slider {
+    min-width: 28px; min-height: 10px;
+    background-image: linear-gradient(to bottom, alpha(white, 0.28), alpha(white, 0.10) 49%, alpha(black, 0.08) 50%, alpha(white, 0.05));
+}
+scrollbar slider:hover { border-color: @primary; background-color: mix(@surface_container_highest, @primary, 0.4); }
+
+progressbar trough, scale trough, levelbar trough {
+    border: 1px solid @outline; border-radius: 3px;
+    background-color: @surface_container;
+    background-image: linear-gradient(to bottom, alpha(black, 0.20), alpha(white, 0.08));
+}
+progressbar trough, progressbar progress { min-height: 12px; }
+progressbar progress, scale highlight {
+    border: none; border-radius: 2px;
+    background-color: @primary;
+    background-image: linear-gradient(to bottom, alpha(white, 0.65), alpha(white, 0.22) 49%, alpha(black, 0.12) 50%, alpha(white, 0.18));
+}
+scale slider {
+    border: 1px solid @outline; border-radius: 3px;
+    background-color: @surface_container_highest;
+    background-image: linear-gradient(to bottom, alpha(white, 0.45), alpha(white, 0.14) 49%, alpha(black, 0.08) 50%, alpha(white, 0.10));
+}
+scale slider:hover { border-color: @primary; box-shadow: 0 0 5px alpha(@primary, 0.7); }
+
+switch { border: 1px solid @outline; background-color: @surface_container; background-image: linear-gradient(to bottom, alpha(black, 0.22), alpha(white, 0.08)); }
+switch:checked {
+    background-color: @primary;
+    background-image: linear-gradient(to bottom, alpha(black, 0.30), alpha(black, 0.05) 49%, alpha(black, 0.15) 50%, alpha(white, 0.15));
+}
+switch slider {
+    border: 1px solid @outline;
+    background-color: @surface_container_highest;
+    background-image: linear-gradient(to bottom, alpha(white, 0.55), alpha(white, 0.18) 49%, alpha(black, 0.05) 50%, alpha(white, 0.14));
+}
+
+notebook > header { background-color: transparent; border-color: @outline; }
+notebook > header tab {
+    color: @on_surface;
+    border: 1px solid alpha(@outline, 0.7); border-bottom-width: 0; border-radius: 3px 3px 0 0;
+    background-color: @surface_container;
+    background-image: linear-gradient(to bottom, alpha(white, 0.22), alpha(white, 0.08) 49%, alpha(black, 0.08) 50%, alpha(white, 0.02));
+}
+notebook > header tab:checked { background-color: @surface; background-image: none; border-color: @outline; }
+notebook > header tab, notebook > header tab:hover, notebook > header tab:checked { box-shadow: none; outline-color: alpha(@primary, 0.6); }
+notebook > stack { background-color: @surface; }
+
+menu, popover > contents, popover.background:not(.menu) { color: @on_surface; background-color: @surface_container; border: 1px solid @outline; }
+tooltip, tooltip.background {
+    color: @on_surface; border: 1px solid @outline; border-radius: 3px;
+    background-color: @surface_container_high;
+    background-image: linear-gradient(to bottom, alpha(white, 0.16), alpha(white, 0));
+}

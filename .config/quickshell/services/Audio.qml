@@ -21,7 +21,15 @@ Singleton {
 
     readonly property bool ready: sink?.ready ?? false
     readonly property bool muted: sink?.audio?.muted ?? true
-    readonly property real volume: (sink?.audio?.volume ?? 0) * 100
+
+    // The louder side, not the average PipeWire calls "volume": with the
+    // balance off centre, an average of 100 would mean one side amplified.
+    readonly property var _volumes: sink?.audio?.volumes ?? []
+    readonly property real volume: Math.max(0, ...root._volumes) * 100
+
+    // -100 (left) to 100 (right).
+    readonly property bool canBalance: root._volumes.length === 2 && root.volume > 0
+    readonly property real balance: root.canBalance ? (root._volumes[1] - root._volumes[0]) / Math.max(...root._volumes) * 100 : 0
 
     // Raw material for the output-device selector — every sink node on
     // the system. isSink + a non-null audio block filters out
@@ -32,7 +40,12 @@ Singleton {
     // calling .filter() directly on an ObjectModel doesn't work the way
     // it would on a plain array; .values is Quickshell's documented way
     // to view one reactively as a real list.
-    readonly property var availableSinks: Pipewire.nodes.values.filter(node => node.isSink && node.audio !== null && node.properties?.["device.api"] === "alsa")
+    //
+    // Real hardware only, wired or Bluetooth, which leaves virtual sinks
+    // out. Told apart by name, not by `device.api`: `properties` stays empty
+    // until a node is tracked, and these are only tracked once they are in
+    // this list, so only the current output ever got in.
+    readonly property var availableSinks: Pipewire.nodes.values.filter(node => node.isSink && node.audio !== null && /^(alsa|bluez)_output\./.test(node.name ?? ""))
 
     // --- Icon selection: headphones vs speaker ------------------------------
     //
@@ -78,6 +91,12 @@ Singleton {
     // volume+muted themselves every time — just bind to it directly.
     readonly property string currentVolumeIcon: volumeIconName(volume, muted)
 
+    // No mixer of our own — pavucontrol, or Plasma's audio page where that
+    // isn't installed, already covers per-app volume, device routing, etc.
+    function openMixer() {
+        Quickshell.execDetached(["sh", "-c", "command -v pavucontrol >/dev/null && exec pavucontrol; exec kcmshell6 kcm_pulseaudio"]);
+    }
+
     function setVolume(percent) {
         if (!sink?.ready || !sink?.audio)
             return;
@@ -86,7 +105,20 @@ Singleton {
         // behave — dragging the slider is an unambiguous "I want sound"
         // signal, even if it was muted a moment ago.
         sink.audio.muted = false;
-        sink.audio.volume = clamped / 100;
+        const loudest = Math.max(0, ...root._volumes);
+        if (loudest > 0)
+            sink.audio.volumes = root._volumes.map(v => v / loudest * clamped / 100);
+        else
+            sink.audio.volume = clamped / 100;
+    }
+
+    function setBalance(balance) {
+        if (!root.canBalance)
+            return;
+        // A little pull towards the middle, or it's impossible to centre.
+        const b = Math.abs(balance) < 6 ? 0 : Math.max(-100, Math.min(100, balance)) / 100;
+        const loudest = Math.max(...root._volumes);
+        sink.audio.volumes = [loudest * Math.min(1, 1 - b), loudest * Math.min(1, 1 + b)];
     }
 
     function toggleMuted() {
@@ -98,6 +130,12 @@ Singleton {
     // Pipewire's preferred default sink, which is a hint; the actual
     // defaultAudioSink may briefly lag or differ if Pipewire can't honor
     // it immediately.
+    function nextSink() {
+        const sinks = root.availableSinks;
+        if (sinks.length > 1)
+            root.setDefaultSink(sinks[(sinks.indexOf(root.sink) + 1) % sinks.length]);
+    }
+
     function setDefaultSink(node) {
         Pipewire.preferredDefaultAudioSink = node;
     }

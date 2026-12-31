@@ -1,15 +1,25 @@
 local colors = require("colors")
 
+-- Matugen's "0xffRRGGBB" as a pane of glass: same colour, see-through.
+local function glass(color, alpha)
+	return "rgba(" .. color:sub(-6) .. alpha .. ")"
+end
+
 -- Appearance
 hl.config({
 	general = {
 		gaps_in = 2,
 		gaps_out = 4,
-		border_size = 2,
+		border_size = 3,
 
 		col = {
-			active_border = { colors = { colors.outline, colors.outline_variant }, angle = 45 },
-			inactive_border = colors.shadow,
+			-- An Aero frame, kept thin: the wallpaper's colour, see-through,
+			-- with one streak of light across it.
+			active_border = {
+				colors = { glass(colors.primary, "c0"), "rgba(ffffffa0)", glass(colors.primary, "70"), glass(colors.primary, "c0") },
+				angle = 70,
+			},
+			inactive_border = { colors = { glass(colors.primary, "50"), "rgba(ffffff38)", glass(colors.primary, "40") }, angle = 70 },
 		},
 
 		resize_on_border = false,
@@ -27,10 +37,15 @@ hl.config({
 			enabled = false,
 		},
 
+		-- Passes, not size, is what turns a faint smear into frosted glass —
+		-- one pass barely reads as blur behind a translucent panel, and the
+		-- reference Aero setups run three. new_optimizations keeps that
+		-- affordable by caching the blurred backdrop between frames.
 		blur = {
 			enabled = true,
-			size = 3,
-			passes = 1,
+			size = 4,
+			passes = 3,
+			new_optimizations = true,
 			vibrancy = 0.1696,
 		},
 	},
@@ -47,6 +62,12 @@ hl.config({
 		force_default_wallpaper = 0,
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
+		-- For the MilkDrop visualiser: it lives on a hidden workspace with
+		-- render_unfocused, and this is the rate those windows are drawn at.
+		-- The default is 15, which is what the capture in the media tab was
+		-- showing — the engine was fine, nobody was asking it for frames.
+		-- The cost is real: this is a 960x540 window rendering all the time.
+		render_unfocused_fps = 60,
 	},
 	debug = {
 		vfr = true,

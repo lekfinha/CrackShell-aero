@@ -7,7 +7,9 @@ import Quickshell
 import Quickshell.Io
 import qs.widgets
 import qs.config
+import qs.services
 import "tabs"
+import "prefs"
 
 // Singleton so there can only ever be one InfoPanel window in the shell —
 // every bar button (wallpaper/media/time/weather/about) reaches this same
@@ -41,9 +43,15 @@ Singleton {
     IpcHandler {
         target: "infoPanel"
 
-        function open(tabLabel: string) {
+        // Matches the tab's stable id first and only then its visible
+        // label. The label is translated now, so matching on it alone meant
+        // `open 'Wallpaper'` stopped working the moment the shell was set
+        // to Spanish — and that's exactly what the SUPER+W and SUPER+M
+        // keybinds call. Ids don't move when the language does.
+        function open(tab: string) {
+            const wanted = tab.toLowerCase();
             for (let i = 0; i < root.tabModel.length; i++) {
-                if (root.tabModel[i].label === tabLabel) {
+                if (root.tabModel[i].id === wanted || root.tabModel[i].label.toLowerCase() === wanted) {
                     if ((i === root.currentIndex && !root.panelOpen) || i !== root.currentIndex)
                         root.show(i);
                     else
@@ -57,12 +65,81 @@ Singleton {
     property bool panelOpen: false
     property int currentIndex: 0
 
-    // ---- Fixed panel geometry ----------------------------------------
-    // Deliberately constant, not content-derived — the panel shouldn't
-    // resize as tabs change. Each tab is expected to fill this area.
+    // ---- Panel geometry ----------------------------------------------
+    // Still not content-derived — a tab must never resize the panel as its
+    // own content loads. But a tab may ASK for a different size in the tab
+    // model, declared up front and constant for that tab, and the panel
+    // animates between the two when you switch. Weather needs it: its
+    // current-conditions card is aspect-locked to its artwork, so the only
+    // way to give the daily forecast more room is to give the tab more
+    // room. Tabs that say nothing get the default.
 
-    readonly property int panelWidth: 640
-    readonly property int panelHeight: 420
+    readonly property int defaultPanelWidth: 640
+    readonly property int defaultPanelHeight: 420
+
+    readonly property var currentTab: tabModel[currentIndex] ?? ({})
+    readonly property int panelWidth: skinSize?.width ?? currentTab.width ?? defaultPanelWidth
+    readonly property int panelHeight: skinSize?.height ?? currentTab.height ?? defaultPanelHeight
+
+    // A skin's drawers and windows need somewhere to go. Each skin says how
+    // big its art is right now, in its own pixels, and how much to enlarge
+    // it; the tab bar, the margins and the side buttons go around that. Not
+    // in the tab model: rebuilding that rebuilds the tab bar.
+    readonly property var skinArt: {
+        const equalizer = Settings.media.skinEqualizer;
+        const playlist = Settings.media.skinPlaylist;
+        const pane = Settings.media.skinPane;
+        switch (Skins.mediaSkin) {
+        case "headspace":
+            return {
+                width: 342 + (equalizer ? 207 : 0) + (playlist ? 211 : 0),
+                height: 394,
+                scale: 1.066
+            };
+        case "cerulean":
+            return {
+                width: 237,
+                height: pane ? 412 : 306,
+                scale: 1.25
+            };
+        case "half-life-2":
+            return {
+                width: 326 + (equalizer || playlist ? 438 : 0),
+                height: Math.max(300, (equalizer ? 239 : 0) + (playlist ? 226 : 0)),
+                scale: 1
+            };
+        case "goo":
+            return {
+                width: 324,
+                height: 253,
+                scale: 1.4
+            };
+        case "nfs":
+            return {
+                width: 300 + (equalizer || playlist ? 361 : 0),
+                height: equalizer && playlist ? 398 : 298,
+                scale: 1
+            };
+        case "optik":
+            return {
+                width: pane ? 446 : 288,
+                height: pane ? 378 : 286,
+                scale: 1.25
+            };
+        case "nature":
+            return {
+                width: 419,
+                height: pane ? 473 : 375,
+                scale: 1.05
+            };
+        }
+        return null;
+    }
+
+    readonly property var skinSize: currentTab.id === "media" && skinArt ? {
+        width: Math.max(defaultPanelWidth, Math.round(skinArt.width * skinArt.scale) + 70),
+        height: Math.max(defaultPanelHeight, Math.round(skinArt.height * skinArt.scale) + 80)
+    } : null
 
     // ---- Tab model -----------------------------------------------------
     // Single source of truth for both the tab bar and which index maps to
@@ -70,24 +147,37 @@ Singleton {
 
     readonly property var tabModel: [
         {
-            label: "Wallpaper",
+            id: "wallpaper",
+            label: Strings.tr("panel.tab.wallpaper"),
             icon: "common/wallpaper"
         },
         {
-            label: "Media",
+            id: "media",
+            label: Strings.tr("panel.tab.media"),
             icon: "common/music"
         },
         {
-            label: "About",
+            id: "about",
+            label: Strings.tr("panel.tab.about"),
             icon: "common/about"
         },
         {
-            label: "Time",
+            id: "time",
+            label: Strings.tr("panel.tab.time"),
             icon: "common/calendar"
         },
         {
-            label: "Weather",
-            icon: "weather/default"
+            id: "weather",
+            label: Strings.tr("panel.tab.weather"),
+            // The same artwork the bar's weather button shows, so the tab
+            // says what it is outside as well as what it is about. Full
+            // colour, so unlike every other tab icon it isn't tinted.
+            icon: Weather.current.iconName || "weather/aero/default.png",
+            tint: false,
+            // Bigger than the rest: five forecast days beside an
+            // aspect-locked artwork card don't fit the default 640x420.
+            width: 760,
+            height: 520
         },
     ]
 
@@ -106,8 +196,8 @@ Singleton {
         // To later position relative to the section a button lives in
         // (left/middle/right), swap this for a passed-in anchorX from
         // show(tabIndex, anchorX) and clamp it to keep the panel on-screen.
-        contentX: (width - root.panelWidth) / 2 - 8
-        contentY: Settings.bar.height + Settings.bar.margin
+        contentX: (width - panel.implicitWidth) / 2 - 8
+        contentY: Settings.barAtBottom ? height - Settings.barExtent - panel.implicitHeight : Settings.barExtent
 
         // A real FocusScope, not just a plain Item — this is what makes
         // "Escape blurs the wallpaper search field, then Escape again
@@ -125,7 +215,30 @@ Singleton {
             height: root.panelHeight
             focus: true
 
+            // So switching to (or away from) a tab that asks for its own
+            // size grows the card instead of snapping it.
+            Behavior on width {
+                NumberAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Behavior on height {
+                NumberAnimation {
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
+
             Keys.onEscapePressed: root.close()
+
+            // Not a Keys handler: the keyboard may be on something else here.
+            Shortcut {
+                sequence: "F11"
+                enabled: root.panelOpen && root.tabModel[root.currentIndex]?.id === "media" && mediaTab.overlay === ""
+                onActivated: mediaTab.overlay = "visualizer"
+            }
 
             ColumnLayout {
                 id: panelContent
@@ -143,7 +256,13 @@ Singleton {
 
                     Row {
                         id: tabRow
-                        anchors.fill: parent
+
+                        anchors {
+                            left: parent.left
+                            top: parent.top
+                            bottom: parent.bottom
+                            right: prefsButton.left
+                        }
 
                         Repeater {
                             id: tabRepeater
@@ -163,7 +282,7 @@ Singleton {
                                 // Subtle background tint on hover, independent
                                 // of the selected-tab indicator below — margins
                                 // keep it from touching neighboring tabs/edges.
-                                Rectangle {
+                                Gloss {
                                     anchors.fill: parent
                                     topLeftRadius: 16
                                     topRightRadius: 16
@@ -178,6 +297,7 @@ Singleton {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         name: tabDelegate.modelData.icon
                                         size: 22
+                                        tint: tabDelegate.modelData.tint ?? true
                                         color: tabDelegate.selected ? Colors.md3.primary : Colors.md3.on_surface_variant
                                     }
 
@@ -246,6 +366,28 @@ Singleton {
                                 easing.type: Easing.OutCubic
                             }
                         }
+                    }
+
+                    // Shell-wide settings, in the corner rather than inside
+                    // a tab: they aren't about any one of them.
+                    PanelIconButton {
+                        id: prefsButton
+
+                        anchors {
+                            right: parent.right
+                            rightMargin: 8
+                            verticalCenter: parent.verticalCenter
+                        }
+
+                        iconName: "common/settings"
+                        checked: prefs.open
+                        onClicked: prefs.open = !prefs.open
+                    }
+
+                    PreferencesPopup {
+                        id: prefs
+                        anchorItem: prefsButton
+                        onDismissRequested: open = false
                     }
 
                     // Separator line between the tab bar and content.
@@ -375,6 +517,31 @@ Singleton {
                         snapToIndex(root.currentIndex);
                     }
 
+                    // The parked slots were pushed off-screen with an
+                    // imperative `x = width`, using whatever the width was at
+                    // the time. That was safe while the panel was one fixed
+                    // size forever; now that a tab can ask for its own, a
+                    // grow leaves every parked tab sitting INSIDE the visible
+                    // area — their glass stacks on top of the active tab from
+                    // the old width rightwards, which reads as a darker band
+                    // down the right edge that re-tints with the theme like
+                    // any other panel surface.
+                    //
+                    // Re-park them instead of making x a binding: the
+                    // transition animations assign x directly, and a binding
+                    // would be destroyed by the first slide anyway.
+                    //
+                    // snapToIndex, not a loop that skips while a slide is in
+                    // flight: switching TO a resizing tab runs the slide and
+                    // the resize at the same time, so "skip while animating"
+                    // never ran at all — and the slide's own endpoints were
+                    // computed from the old width, which parked the outgoing
+                    // tab inside the left edge for the same reason. Letting
+                    // the slide finish instantly and parking everything
+                    // against the new width fixes both. Tabs that are the
+                    // same size don't change width, so they still slide.
+                    onWidthChanged: snapToIndex(root.currentIndex)
+
                     Connections {
                         target: root
                         function onCurrentIndexChanged() {
@@ -422,6 +589,9 @@ Singleton {
 
                     Item {
                         id: slotMedia
+                        // A skin can be wider than the panel of another tab, and would
+                        // peek out from where this one is parked.
+                        clip: true
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         width: parent.width
@@ -432,6 +602,7 @@ Singleton {
                         }
 
                         MediaTab {
+                            id: mediaTab
                             anchors.fill: parent
                         }
                     }

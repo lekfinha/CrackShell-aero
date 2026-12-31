@@ -89,13 +89,13 @@ Column {
     // --- scan --------------------------------------------------------------
     ActionButton {
         width: root.width
-        label: "Scan QR Code"
+        label: Strings.tr("qr.scanScreen")
         onClicked: root.scanRequested(root._scanQrScript)
     }
 
     Text {
         width: root.width
-        text: "Or enter text to generate a QR code"
+        text: Strings.tr("qr.prompt")
         color: Colors.md3.on_surface_variant
         font.pixelSize: 11
     }
@@ -120,7 +120,7 @@ Column {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: 8
-            text: "Text to encode..."
+            text: Strings.tr("qr.placeholder")
             color: Colors.md3.on_surface_variant
             font.pixelSize: 12
             visible: textArea.text.length === 0
@@ -177,13 +177,13 @@ Column {
 
         ActionButton {
             width: root.width - 32 - 8
-            label: "Generate"
+            label: Strings.tr("qr.generate")
             onClicked: root._generate()
         }
 
         IconButton {
             iconName: "common/folder-open"
-            tooltipText: "Open save folder"
+            tooltipText: Strings.tr("qr.folder")
             onClicked: Quickshell.execDetached(["xdg-open", root._saveDir])
         }
     }
@@ -224,7 +224,7 @@ Column {
                 anchors.right: parent.right
                 anchors.margins: 4
                 iconName: "common/x"
-                tooltipText: "Dismiss preview"
+                tooltipText: Strings.tr("qr.dismiss")
                 onClicked: root._previewDismissed = true
             }
         }
@@ -232,7 +232,7 @@ Column {
 
     ActionButton {
         width: root.width
-        label: "Open QR Image"
+        label: Strings.tr("qr.open")
         visible: root._lastGeneratedPath !== ""
         onClicked: Quickshell.execDetached(["xdg-open", root._lastGeneratedPath])
     }
@@ -249,7 +249,7 @@ Column {
         implicitHeight: 32
         readonly property bool hovered: mouseArea.containsMouse
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: button.hovered ? Colors.md3.surface_container_high : Colors.md3.surface_container
@@ -290,7 +290,7 @@ Column {
         implicitWidth: 32
         implicitHeight: 32
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: iconButton.hovered ? Colors.md3.surface_container_high : Colors.md3.surface_container

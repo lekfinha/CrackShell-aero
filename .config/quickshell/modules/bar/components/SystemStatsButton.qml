@@ -1,10 +1,14 @@
 import QtQuick
+import Quickshell
+import qs.modules.windows
 import qs.config
 import qs.widgets
 import qs.services
 
 BarButtonBase {
     id: root
+
+    readonly property string diskSummary: Strings.tr("stats.diskActivity").arg(Math.round(SystemStats.diskActivity)).arg(Network.formatRate(SystemStats.diskReadRate)).arg(Network.formatRate(SystemStats.diskWriteRate))
 
     onClicked: root.checked ? close() : open(root)
 
@@ -24,7 +28,14 @@ BarButtonBase {
         id: wrap
         required property string iconName
         required property real value
+        // Every stat here was a percentage until the CPU temperature
+        // joined them, which is the one that isn't.
+        property string unit: "%"
         property alias size: icon.size
+
+        // The number is the default, but a stat with more to say can
+        // replace it — the battery icon is one reading of two cells.
+        property string tooltipText: Math.round(wrap.value) + wrap.unit
 
         width: icon.size
         height: icon.size
@@ -43,7 +54,7 @@ BarButtonBase {
         Tooltip {
             target: wrap
             anchorTarget: root
-            text: Math.round(wrap.value) + "%"
+            text: wrap.tooltipText
         }
     }
 
@@ -67,12 +78,6 @@ BarButtonBase {
             return (bytes / (1000 * 1000 * 1000)).toFixed(1) + " GB";
         }
 
-        // VRAM total stays at 0 on integrated GPUs (no dedicated pool to
-        // report) — show a dash instead of a nonsensical "0.0 GB".
-        function formatVramTotal(bytes) {
-            return bytes > 0 ? popup.formatGiB(bytes) : "—";
-        }
-
         // Only celsius comes from SystemStats — fahrenheit/kelvin are pure
         // math, so they're derived here rather than the service tracking
         // three redundant copies of the same reading.
@@ -84,170 +89,85 @@ BarButtonBase {
             return celsius + 273.15;
         }
 
-        // Gauge range for the thermometer fill — 0-100°C per the requested
-        // min/max. Anything outside that still clamps visually (handled
-        // inside Thermometer itself) rather than over/underflowing the tube.
-        readonly property real tempMinCelsius: 0
-        readonly property real tempMaxCelsius: 100
-
-        function tempPercentage(celsius) {
-            return (celsius - popup.tempMinCelsius) / (popup.tempMaxCelsius - popup.tempMinCelsius) * 100;
-        }
-
-        // Single shared size for every tile in the popup — both StatGauge
-        // (square) and StatCardVertical (2x this height, same width) read
-        // from this instead of each defaulting to its own implicit size, so
-        // resizing the popup's tiles later is a one-line change here rather
-        // than two components needing to independently agree on a number.
+        // One width for the tiles beside the dashboard, so resizing them
+        // later is a single change here.
         readonly property real statCellSize: 100
         readonly property real statSpacing: 8
 
-        Row {
+        // Just the dashboard. Temperature, battery, GPU and disk all used
+        // to sit beside it as separate tiles; it carries the first two on
+        // its outer arcs, the disk on its odometer, and names all of them
+        // on hover, so the tiles were repeating what it already showed.
+        Column {
             spacing: popup.statSpacing
 
-            // Temperature.
-            StatCardVertical {
-                width: popup.statCellSize
-                height: popup.statCellSize * 2 + popup.statSpacing
+            // Two dashboards to choose from, same readings: the Windows
+            // 7 gadget's pair of dials, or the Need for Speed rev
+            // counter, which also carries temperature and battery on its
+            // outer arcs. Click to switch.
+            Loader {
+                sourceComponent: !Skins.pack ? plainDash : Skins.dashboard === "nfs" ? nfsDash : classicDash
 
-                Item {
+                MouseArea {
                     anchors.fill: parent
-                    anchors.topMargin: 8
-
-                    // Celsius (big, left) + fahrenheit/kelvin (small,
-                    // grayed, right, stacked) — celsius reads as the
-                    // primary/actual measurement, the other two as
-                    // secondary conversions of it.
-                    //
-                    // Both children center on tempLabels' own vertical
-                    // center rather than aligning to its top: celsius is a
-                    // single line, so its own center IS that line; the F/K
-                    // column is two lines, so centering the column places
-                    // the gap between them at that same center line —
-                    // that's what actually makes "the space between the
-                    // two small labels sit at the middle of the big one",
-                    // not a manually guessed margin.
-                    //
-                    // The Row itself sizes to its natural content width
-                    // (no more parent.width * 0.55/0.45 stretch) and
-                    // centers as a whole unit within the card, rather than
-                    // pinning celsius to the left edge and F/K to the
-                    // right edge.
-                    Row {
-                        id: tempLabels
-                        anchors.top: parent.top
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: 6
-                        // Needs a real height for verticalCenter anchoring
-                        // below to have something to center against — Row
-                        // would otherwise size itself from its tallest
-                        // child, which is circular once that child is
-                        // itself centering on the Row.
-                        height: 40
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: Math.round(SystemStats.temperature) + "°C"
-                            color: Colors.md3.primary
-                            font.pixelSize: 20
-                            font.bold: true
-                        }
-
-                        Column {
-                            id: tempSecondaryColumn
-                            anchors.verticalCenter: parent.verticalCenter
-
-                            Text {
-                                id: fahrenheitLabel
-                                text: Math.round(popup.toFahrenheit(SystemStats.temperature)) + "°F"
-                                color: Colors.md3.on_surface
-                                font.pixelSize: 10
-                            }
-
-                            Text {
-                                id: kelvinLabel
-                                text: Math.round(popup.toKelvin(SystemStats.temperature)) + "K"
-                                color: Colors.md3.on_surface
-                                font.pixelSize: 10
-                            }
-                        }
-                    }
-
-                    // Two thirds of this card's available vertical space,
-                    // anchored to the bottom — the empty space above (not
-                    // taken by tempLabels) is deliberate breathing room, not
-                    // unclaimed layout.
-                    Thermometer {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 12
-                        height: Math.round(parent.height * 0.7)
-                        width: height
-                        percentage: popup.tempPercentage(SystemStats.temperature)
-                    }
+                    onClicked: Skins.cycleDashboard()
                 }
             }
 
-            // 2x2 of the percentage-driven gauges.
-            Grid {
-                columns: 2
-                rowSpacing: popup.statSpacing
-                columnSpacing: popup.statSpacing
+            ActivityBar {
+                id: diskBar
 
-                StatGauge {
-                    width: popup.statCellSize
-                    height: popup.statCellSize
-                    iconName: "hardware/cpu"
-                    percentage: SystemStats.cpuUsage
-                    label: (SystemStats.cpuMaxFrequencyMHz / 1000).toFixed(1) + " GHz\n" + SystemStats.cpuCoreCount + " cores"
+                width: parent.width
+                label: Strings.tr("stats.disk")
+                value: SystemStats.diskActivity
+                fill: Colors.md3.primary
+
+                readonly property bool hovered: diskHover.hovered
+
+                HoverHandler {
+                    id: diskHover
                 }
 
-                StatGauge {
-                    width: popup.statCellSize
-                    height: popup.statCellSize
-                    iconName: "hardware/memory-stick"
-                    percentage: SystemStats.memoryUsage
-                    label: popup.formatGiB(SystemStats.memoryTotalBytes)
-                }
-
-                StatGauge {
-                    width: popup.statCellSize
-                    height: popup.statCellSize
-                    iconName: "hardware/hard-drive"
-                    percentage: SystemStats.diskUsage
-                    label: popup.formatGB(SystemStats.diskTotalBytes)
-                }
-
-                StatGauge {
-                    width: popup.statCellSize
-                    height: popup.statCellSize
-                    iconName: "hardware/gpu"
-                    percentage: SystemStats.gpuUsage
-                    label: popup.formatVramTotal(SystemStats.gpuTotalVramBytes)
+                Tooltip {
+                    target: diskBar
+                    text: root.diskSummary
                 }
             }
 
-            // Battery — fill glyph plus a percentage label above it.
-            StatCardVertical {
-                width: popup.statCellSize
-                height: popup.statCellSize * 2 + popup.statSpacing
+            // Only where something says how busy it is.
+            ActivityBar {
+                width: parent.width
+                visible: SystemStats.gpuAvailable
+                label: "GPU"
+                value: SystemStats.gpuUsage
+                fill: "#6fd35a" // apart from the disk's on any wallpaper
+            }
+
+            // The numbers the dials can't show: the dial faces carry a
+            // 0-100 scale and nothing else.
+            Row {
+                spacing: popup.statSpacing
 
                 Text {
-                    anchors.top: parent.top
-                    anchors.topMargin: 16
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: Math.round(Battery.percentage) + "%"
-                    color: Colors.md3.primary
-                    font.pixelSize: 32
-                    font.bold: true
+                    text: (SystemStats.cpuMaxFrequencyMHz / 1000).toFixed(1) + " GHz · " + SystemStats.cpuCoreCount + " cores"
+                    color: Colors.md3.on_surface_variant
+                    font.pixelSize: 11
                 }
 
-                BatteryIndicator {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    height: parent.height * 0.74
-                    width: height
-                    percentage: Battery.percentage
+                Text {
+                    text: popup.formatGiB(SystemStats.memoryTotalBytes)
+                    color: Colors.md3.on_surface_variant
+                    font.pixelSize: 11
+                }
+            }
+
+            AeroButton {
+                width: parent.width
+                iconName: "hardware/cpu"
+                text: Strings.tr("stats.taskManager")
+                onClicked: {
+                    root.close();
+                    Windows.taskManager = true;
                 }
             }
         }
@@ -261,20 +181,126 @@ BarButtonBase {
             value: SystemStats.cpuUsage
         }
 
+        Text {
+            text: Math.round(SystemStats.cpuUsage) + "%"
+            color: Colors.md3.on_surface
+            font.pixelSize: 12
+        }
+
         StatIcon {
             iconName: "hardware/memory-stick"
             value: SystemStats.memoryUsage
         }
 
-        StatIcon {
-            iconName: "hardware/hard-drive"
-            value: SystemStats.diskUsage
+        Text {
+            text: Math.round(SystemStats.memoryUsage) + "%"
+            color: Colors.md3.on_surface
+            font.pixelSize: 12
         }
 
+        // How busy, not how full: that one is on the odometer.
+        StatIcon {
+            iconName: "hardware/hard-drive"
+            value: SystemStats.diskActivity
+            tooltipText: root.diskSummary
+        }
+
+        // Changes every second, so it keeps the room of two digits rather
+        // than pushing its neighbours about.
+        Text {
+            width: Math.max(implicitWidth, twoDigits.width)
+            text: Math.round(SystemStats.diskActivity) + "%"
+            color: Colors.md3.on_surface
+            font.pixelSize: 12
+
+            TextMetrics {
+                id: twoDigits
+                text: "88%"
+                font.pixelSize: 12
+            }
+        }
+
+        StatIcon {
+            iconName: "weather/thermometer"
+            value: SystemStats.temperature
+            unit: "°C"
+        }
+
+        Text {
+            text: Math.round(SystemStats.temperature) + "°"
+            color: Colors.md3.on_surface
+            font.pixelSize: 12
+        }
+
+        // One icon, both cells. The percentage beside it is the pair
+        // added up (UPower's composite device), which is the number you
+        // want at a glance; the tooltip is where "which one" lives.
         StatIcon {
             visible: Battery.available
             iconName: Battery.iconName
             value: Battery.percentage
+            tooltipText: Battery.cells.length > 1 ? Battery.summary : Math.round(Battery.percentage) + "%"
+        }
+
+        Text {
+            visible: Battery.available
+            text: Math.round(Battery.percentage) + "%"
+            color: Colors.md3.on_surface
+            font.pixelSize: 12
+        }
+    }
+
+    Component {
+        id: classicDash
+
+        DashGauges {
+            cpuValue: SystemStats.cpuUsage
+            memValue: SystemStats.memoryUsage
+        }
+    }
+
+    // The same four readings without anybody's art.
+    Component {
+        id: plainDash
+
+        Grid {
+            columns: 2
+            spacing: 8
+
+            StatGauge {
+                iconName: "hardware/cpu"
+                percentage: SystemStats.cpuUsage
+                label: "CPU"
+            }
+
+            StatGauge {
+                iconName: "hardware/memory-stick"
+                percentage: SystemStats.memoryUsage
+                label: "RAM"
+            }
+
+            StatGauge {
+                iconName: "weather/thermometer"
+                percentage: Math.min(100, SystemStats.temperature)
+                label: Math.round(SystemStats.temperature) + "°C"
+                showPercentageInGap: false
+            }
+
+            StatGauge {
+                visible: Battery.available
+                iconName: Battery.iconName
+                percentage: Battery.percentage
+                label: Strings.tr("stats.battery")
+            }
+        }
+    }
+
+    Component {
+        id: nfsDash
+
+        NfsGauge {
+            implicitWidth: 230
+            implicitHeight: 230
         }
     }
 }

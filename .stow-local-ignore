@@ -26,4 +26,10 @@ _darcs
 
 \w*/node_modules(\/|$)
 ^/\.config/zen(/|$)
-^assets/
+^/assets(/|$)
+^/grub(/|$)
+^/sddm(/|$)
+^/install\.sh$
+^/pack\.sh$
+^/extras(/|$)
+^/\.gitattributes$

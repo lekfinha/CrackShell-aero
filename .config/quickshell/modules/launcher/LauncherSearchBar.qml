@@ -70,7 +70,7 @@ Item {
 
         property bool hovered: toggleHover.containsMouse
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: toggleHover.containsMouse ? Colors.md3.surface_container_highest : "transparent"
@@ -96,7 +96,7 @@ Item {
     }
 
     Tooltip {
-        text: root.layoutMode === "list" ? "List layout" : "Grid layout"
+        text: root.layoutMode === "list" ? Strings.tr("launcher.list") : Strings.tr("launcher.grid")
         target: toggleWrap
     }
 
@@ -117,7 +117,7 @@ Item {
 
         property bool hovered: clearHover.containsMouse
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: clearHover.containsMouse ? Colors.md3.surface_container_highest : "transparent"
@@ -157,7 +157,7 @@ Item {
     }
 
     Tooltip {
-        text: "Clear"
+        text: Strings.tr("common.clear")
         target: clearWrap
     }
 
@@ -223,7 +223,7 @@ Item {
         // never actually be seen.
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: "Search apps, = to calculate, / for keybinds, $ file search"
+            text: Strings.tr("launcher.hint")
             color: Colors.md3.on_surface_variant
             visible: input.text.length === 0
         }

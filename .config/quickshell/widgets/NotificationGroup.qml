@@ -24,7 +24,7 @@ Item {
     Column {
         width: parent.width
 
-        Rectangle {
+        Gloss {
             id: header
             width: parent.width
             height: 44

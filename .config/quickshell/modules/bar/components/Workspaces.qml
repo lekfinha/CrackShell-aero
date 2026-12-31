@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Wayland
 import qs.widgets
 import qs.services
 import qs.config
@@ -38,7 +39,7 @@ BarButtonBase {
                 width: (Settings.bar.height - 8) * activeWidthMultiplier
                 height: Settings.bar.height - 8
 
-                Rectangle {
+                Gloss {
                     id: highlight
                     anchors.fill: parent
                     radius: height / 2
@@ -66,7 +67,11 @@ BarButtonBase {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Workspaces.focus(segment.wsId)
+                    onClicked: {
+                        previewDebounce.stop();
+                        root.hoveredWsId = -1;
+                        Workspaces.focus(segment.wsId);
+                    }
 
                     onEntered: {
                         previewDebounce.pendingWsId = segment.wsId;
@@ -75,11 +80,7 @@ BarButtonBase {
                     }
                     onExited: {
                         previewDebounce.stop();
-                        // Only clear if this segment was the one showing —
-                        // avoids a fast-moving cursor clobbering the next
-                        // segment's just-set hoveredWsId.
-                        if (root.hoveredWsId === segment.wsId)
-                            root.hoveredWsId = -1;
+                        leave.restart();
                     }
                 }
             }
@@ -88,44 +89,99 @@ BarButtonBase {
 
     // Debounces the *appearing* edge only — moving across several segments
     // to reach one further along the pill shouldn't flicker a popup open
-    // for each one passed over. Hiding (onExited above) is instant.
+    // for each one passed over.
     Timer {
         id: previewDebounce
         interval: 200
         property int pendingWsId: -1
         property Item pendingTarget: null
         onTriggered: {
+            leave.stop();
             root.hoveredWsId = pendingWsId;
             previewPopup.target = pendingTarget;
         }
     }
 
+    // Long enough to cross the gap between the bar and the previews.
+    Timer {
+        id: leave
+        interval: 250
+        onTriggered: if (!previewPopup.hovered)
+            root.hoveredWsId = -1
+    }
+
+    // Takes the pictures Workspaces.snapshots keeps: one of each window, a
+    // moment after it gets the focus.
+    Item {
+        width: 0
+        height: 0
+        clip: true
+
+        ScreencopyView {
+            id: camera
+
+            property string address: ""
+
+            constraintSize: Qt.size(570, 342)
+            layer.enabled: captureSource !== null
+            layer.mipmap: true
+            onHasContentChanged: if (hasContent)
+                develop.restart()
+        }
+
+        Timer {
+            id: settle
+            interval: 1000
+            onTriggered: {
+                const window = Workspaces.activeWindow;
+                camera.captureSource = null;
+                camera.address = window?.address ?? "";
+                camera.captureSource = window?.toplevel ?? null;
+            }
+        }
+
+        // The picture arrives a frame after hasContent says so.
+        Timer {
+            id: develop
+            interval: 100
+            onTriggered: {
+                const address = camera.address;
+                camera.grabToImage(grab => {
+                    Workspaces.keepSnapshot(address, grab);
+                    if (camera.address === address)
+                        camera.captureSource = null;
+                }, Qt.size(camera.width / 1.5, camera.height / 1.5));
+            }
+        }
+
+        Connections {
+            target: Workspaces
+            function onActiveWindowChanged() {
+                settle.restart();
+            }
+        }
+        Component.onCompleted: settle.start()
+    }
+
+    // Windows 7's taskbar previews: every window of the workspace, live, and
+    // a click goes to it.
     PreviewPopup {
         id: previewPopup
-        open: root.hoveredWsId !== -1
 
-        Column {
+        readonly property var windows: root.hoveredWsId !== -1 ? Workspaces.windowsFor(root.hoveredWsId) : []
+
+        open: windows.length > 0
+        onHoveredChanged: hovered ? leave.stop() : leave.restart()
+
+        Grid {
+            columns: 5
             spacing: 4
 
             Repeater {
-                model: root.hoveredWsId !== -1 ? Workspaces.windowsFor(root.hoveredWsId) : []
+                model: previewPopup.windows
 
-                delegate: Row {
-                    required property var modelData
-                    spacing: 6
-
-                    Icon {
-                        appId: modelData.iconName
-                        systemIconFallback: "application-x-executable"
-                        size: 16
-                    }
-
-                    MarqueeText {
-                        text: modelData.title
-                        color: Colors.md3.on_surface
-                        font.pixelSize: 12
-                        width: Math.min(implicitWidth, 220)
-                    }
+                delegate: WindowPreview {
+                    onChosen: root.hoveredWsId = -1
                 }
             }
         }

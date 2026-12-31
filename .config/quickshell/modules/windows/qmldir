@@ -1,0 +1,5 @@
+TaskManager 1.0 TaskManager.qml
+singleton Windows 1.0 Windows.qml
+PowerOptions 1.0 PowerOptions.qml
+TabletWindow 1.0 TabletWindow.qml
+AreaPicker 1.0 AreaPicker.qml

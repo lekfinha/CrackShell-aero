@@ -93,7 +93,7 @@ Item {
                 implicitWidth: backIcon.implicitWidth + 8
                 implicitHeight: backIcon.implicitHeight + 8
 
-                Rectangle {
+                Gloss {
                     anchors.fill: parent
                     radius: 16
                     color: backMouseArea.containsMouse ? Colors.md3.surface_container : "transparent"

@@ -25,10 +25,15 @@ Item {
     property bool checked: false
     property bool enabled: true
 
-    property string color: Colors.md3.on_surface
+    // The palette to tint from. Defaults to the shell's, so nothing has to
+    // pass it — the media tab passes its own, which comes from the cover
+    // art rather than the wallpaper.
+    property var palette: Colors.md3
+
+    property string color: root.palette.on_surface
     property string backgroundColor: "transparent"
-    property string hoveredColor: Colors.md3.on_surface
-    property string hoveredBackgroundColor: Colors.md3.surface_container_highest
+    property string hoveredColor: root.palette.on_surface
+    property string hoveredBackgroundColor: root.palette.surface_container_highest
 
     signal clicked
 
@@ -40,10 +45,10 @@ Item {
 
     opacity: root.enabled ? 1.0 : 0.4
 
-    Rectangle {
+    Gloss {
         anchors.fill: parent
         radius: width / 2
-        color: root.checked ? Colors.md3.primary_container : (root.hovered ? root.hoveredBackgroundColor : root.backgroundColor)
+        color: root.checked ? root.palette.primary_container : (root.hovered ? root.hoveredBackgroundColor : root.backgroundColor)
 
         Behavior on color {
             ColorAnimation {
@@ -69,7 +74,7 @@ Item {
         visible: root.iconName.length > 0
         name: root.iconName
         size: root.iconSize
-        color: root.checked ? Colors.md3.on_primary_container : (root.hovered ? root.hoveredColor : root.color)
+        color: root.checked ? root.palette.on_primary_container : (root.hovered ? root.hoveredColor : root.color)
     }
 
     Icon {
@@ -77,7 +82,7 @@ Item {
         visible: root.appId.length > 0
         appId: root.appId
         size: root.iconSize
-        color: root.checked ? Colors.md3.on_primary_container : (root.hovered ? root.hoveredColor : root.color)
+        color: root.checked ? root.palette.on_primary_container : (root.hovered ? root.hoveredColor : root.color)
     }
 
     MouseArea {

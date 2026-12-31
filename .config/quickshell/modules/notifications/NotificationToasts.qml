@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
@@ -41,12 +42,19 @@ PanelWindow {
     anchors {
         top: true
         right: true
-        bottom: true
+        bottom: !Sharing.active
     }
+    // What's hidden from a shared screen is hidden by painting this whole
+    // surface black, toasts or no toasts, so then it's only as big as they
+    // are, in steps rather than every frame for the reason above.
+    WlrLayershell.namespace: "quickshell-private"
+    visible: !Sharing.active || Notifications.activeToasts.length > 0 || toastList.contentHeight > 0
+    implicitHeight: Math.max(1, Math.ceil(toastList.contentHeight / 90)) * 90
+
     exclusionMode: ExclusionMode.Ignore // overlay — doesn't reserve bar-style screen space
-    margins.top: Settings.bar.height + 4 // manually clear the bar, per Widgets_reference.md
+    margins.top: Settings.barTopInset + 4 // manually clear the bar, per Widgets_reference.md
     margins.right: 8
-    margins.bottom: 8
+    margins.bottom: Settings.barBottomInset + 8
 
     implicitWidth: toastWidth
     color: "transparent"

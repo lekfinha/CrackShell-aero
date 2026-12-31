@@ -4,6 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
+import "diskstats.js" as DiskStats
+
 Singleton {
     id: root
 
@@ -12,6 +14,12 @@ Singleton {
     property real memoryUsage: 0
     property real diskUsage: 0
     property real gpuUsage: 0
+    // Whether anything on this machine says how busy the GPU is.
+    property bool gpuAvailable: false
+    // How busy the busiest disk is, and bytes a second over all of them.
+    property real diskActivity: 0
+    property real diskReadRate: 0
+    property real diskWriteRate: 0
     property real temperature: 0
 
     // Raw byte counts for anything that wants more than the percentage —
@@ -59,6 +67,41 @@ Singleton {
         cpuMaxFreqProc.running = true
         cpuCoreCountProc.running = true
         gpuVramProc.running = true
+    }
+
+    function _gpu(value) {
+        root.gpuUsage = value
+        root.gpuAvailable = true
+    }
+
+    // --- Disk activity ---
+    // Every second, unlike the rest: a copy comes in bursts. Read without
+    // starting a process, so it costs next to nothing.
+    FileView {
+        id: diskStats
+
+        property var last: null
+        property double lastAt: 0
+
+        path: "/proc/diskstats"
+        onLoaded: {
+            const now = DiskStats.parse(text()), at = Date.now()
+            if (last) {
+                const did = DiskStats.between(last, now, at - lastAt)
+                root.diskActivity = did.busy
+                root.diskReadRate = did.read
+                root.diskWriteRate = did.written
+            }
+            last = now
+            lastAt = at
+        }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: diskStats.reload()
     }
 
     // --- CPU max frequency / core count (static, read once) ---
@@ -188,12 +231,13 @@ Singleton {
         id: gpuProc
         command: ["sh", "-c",
             "nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null " +
-            "|| cat /sys/class/drm/card0/device/gpu_busy_percent 2>/dev/null"]
+            // Not always card0, and a laptop may have two.
+            "|| cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null | sort -n | tail -1"]
         stdout: SplitParser {
             onRead: line => {
                 const value = Number(line.trim())
                 if (!isNaN(value))
-                    root.gpuUsage = value
+                    root._gpu(value)
             }
         }
     }
@@ -225,7 +269,7 @@ Singleton {
             onRead: line => {
                 const value = Number(line.trim())
                 if (!isNaN(value))
-                    root.gpuUsage = value
+                    root._gpu(value)
             }
         }
     }

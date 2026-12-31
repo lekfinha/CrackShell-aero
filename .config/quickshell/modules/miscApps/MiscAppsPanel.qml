@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.widgets
 import qs.config
 import qs.services
+import qs.modules.windows
 import "actions"
 
 DismissablePopup {
@@ -17,8 +18,16 @@ DismissablePopup {
     // what's exposed externally, and it only flips false after that same
     // close animation finishes, so this still avoids flashing the home
     // view mid-fade.
-    onShownChanged: if (!shown)
-        nav.reset()
+    onShownChanged: if (!shown) {
+        nav.reset();
+        root.page = 0;
+    }
+
+    // Which page of the home grid is showing. The computer tools (capture,
+    // clipboard, glyphs…) and the practical ones (calculator, converters,
+    // IP) are different enough errands that stacking all twelve tiles in
+    // one tall column would be worse than a swipe-sized pager.
+    property int page: 0
 
     // For actions that capture the screen or start recording (color
     // picker, screenshot, record): the popup closing isn't actually the
@@ -85,16 +94,56 @@ DismissablePopup {
         IpcHandler {
             target: "miscApps"
 
+            // The grid itself, for a keybind that wants the tools panel
+            // without picking a tool first.
+            function toggle(): void {
+                root.open = !root.open;
+            }
+
             function clipboard(): void {
-                root.openView(clipboardView, "Clipboard");
+                root.openView(clipboardView, Strings.tr("tools.clipboard"));
             }
 
             function emoji(): void {
-                root.openView(emojiView, "Emoji");
+                root.openView(emojiView, Strings.tr("tools.emojis"));
             }
 
             function glyphs(): void {
-                root.openView(nerdFontView, "Glyphs");
+                root.openView(nerdFontView, Strings.tr("tools.glyphs"));
+            }
+
+            // The second page's tools, same idea: a keybind has already
+            // said which one it wants, so skip the grid.
+            function calculator(): void {
+                root.openView(calculatorView, Strings.tr("tools.calculator"));
+            }
+
+            function units(): void {
+                root.openView(unitsView, Strings.tr("tools.units"));
+            }
+
+            function currency(): void {
+                root.openView(currencyView, Strings.tr("tools.currency"));
+            }
+
+            function ip(): void {
+                root.openView(ipView, Strings.tr("tools.ip"));
+            }
+
+            function pomodoro(): void {
+                root.openView(pomodoroView, Strings.tr("tools.pomodoro"));
+            }
+
+            function setlist(): void {
+                root.openView(setlistView, Strings.tr("tools.setlist"));
+            }
+
+            function transcript(): void {
+                root.openView(transcriptView, Strings.tr("tools.transcript"));
+            }
+
+            function mining(): void {
+                root.openView(miningView, Strings.tr("tools.mining"));
             }
         }
     }
@@ -105,69 +154,192 @@ DismissablePopup {
         Column {
             spacing: 4
 
-            Row {
+            // --- page 1: the computer tools ---------------------------------
+            Column {
+                visible: root.page === 0
                 spacing: 4
 
-                UtilityButton {
-                    iconName: "media/screenshot"
-                    label: "Screenshot"
-                    onClicked: nav.push(screenshotView, "Screenshot")
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "media/screenshot"
+                        label: Strings.tr("tools.screenshot")
+                        onClicked: nav.push(screenshotView, Strings.tr("tools.screenshot"))
+                    }
+
+                    UtilityButton {
+                        iconName: "media/record"
+                        label: Strings.tr("tools.record")
+                        onClicked: nav.push(recordView, Strings.tr("tools.record"))
+                    }
                 }
 
-                UtilityButton {
-                    iconName: "media/record"
-                    label: "Record"
-                    onClicked: nav.push(recordView, "Record")
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "media/colorpicker"
+                        label: Strings.tr("tools.colorPicker")
+                        // No sub-view for this one — just fire the picker and
+                        // close, same as clicking outside the popup would.
+                        onClicked: root.runAfterDismiss(() => Quickshell.execDetached(["hyprpicker", "-a", "-q"]))
+                    }
+
+                    UtilityButton {
+                        iconName: "common/clipboard"
+                        label: Strings.tr("tools.clipboard")
+                        onClicked: nav.push(clipboardView, Strings.tr("tools.clipboard"))
+                    }
+                }
+
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "common/emoji"
+                        label: Strings.tr("tools.emojis")
+                        onClicked: nav.push(emojiView, Strings.tr("tools.emojis"))
+                    }
+
+                    UtilityButton {
+                        iconName: "common/nerdfont"
+                        label: Strings.tr("tools.glyphs")
+                        onClicked: nav.push(nerdFontView, Strings.tr("tools.glyphs"))
+                    }
+                }
+
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "media/ocr"
+                        label: "OCR"
+                        onClicked: root.runAfterDismiss(() => Quickshell.execDetached(["bash", root._ocrScript]))
+                    }
+
+                    UtilityButton {
+                        iconName: "media/qr-code"
+                        label: Strings.tr("tools.qr")
+                        onClicked: nav.push(qrCodeView, Strings.tr("tools.qr"))
+                    }
                 }
             }
 
-            Row {
+            // --- page 2: the practical tools --------------------------------
+            Column {
+                visible: root.page === 1
                 spacing: 4
 
-                UtilityButton {
-                    iconName: "media/colorpicker"
-                    label: "Color Picker"
-                    // No sub-view for this one — just fire the picker and
-                    // close, same as clicking outside the popup would.
-                    onClicked: root.runAfterDismiss(() => Quickshell.execDetached(["hyprpicker", "-a", "-q"]))
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "common/calculator"
+                        label: Strings.tr("tools.calculator")
+                        onClicked: nav.push(calculatorView, Strings.tr("tools.calculator"))
+                    }
+
+                    UtilityButton {
+                        iconName: "common/ruler"
+                        label: Strings.tr("tools.units")
+                        onClicked: nav.push(unitsView, Strings.tr("tools.units"))
+                    }
+                }
+
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "common/coins"
+                        label: Strings.tr("tools.currency")
+                        onClicked: nav.push(currencyView, Strings.tr("tools.currency"))
+                    }
+
+                    UtilityButton {
+                        iconName: "common/globe"
+                        label: Strings.tr("tools.ip")
+                        onClicked: nav.push(ipView, Strings.tr("tools.ip"))
+                    }
+                }
+
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "common/pomodoro"
+                        label: Strings.tr("tools.pomodoro")
+                        onClicked: nav.push(pomodoroView, Strings.tr("tools.pomodoro"))
+                    }
+
+                    UtilityButton {
+                        iconName: "common/gestures"
+                        label: Strings.tr("tools.tablet")
+                        onClicked: root.runAfterDismiss(() => Windows.tablet = true)
+                    }
+                }
+
+                Row {
+                    spacing: 4
+
+                    UtilityButton {
+                        iconName: "media/setlist"
+                        label: Strings.tr("tools.setlist")
+                        onClicked: nav.push(setlistView, Strings.tr("tools.setlist"))
+                    }
+
+                    UtilityButton {
+                        iconName: "media/transcript"
+                        label: Strings.tr("tools.transcript")
+                        onClicked: nav.push(transcriptView, Strings.tr("tools.transcript"))
+                    }
                 }
 
                 UtilityButton {
-                    iconName: "common/clipboard"
-                    label: "Clipboard"
-                    onClicked: nav.push(clipboardView, "Clipboard")
+                    implicitWidth: 156 // alone in its row
+                    iconName: "common/coins"
+                    gif: Skins.pack ? Quickshell.shellDir + "/assets/icons/media/mining.gif" : ""
+                    label: Strings.tr("tools.mining")
+                    onClicked: nav.push(miningView, Strings.tr("tools.mining"))
                 }
             }
 
-            Row {
-                spacing: 4
+            // --- pager ------------------------------------------------------
+            Item {
+                width: 156 // two tiles plus the gap between them
+                height: 20
 
-                UtilityButton {
-                    iconName: "common/emoji"
-                    label: "Emojis"
-                    onClicked: nav.push(emojiView, "Emoji Picker")
-                }
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 6
 
-                UtilityButton {
-                    iconName: "common/nerdfont"
-                    label: "Glyphs"
-                    onClicked: nav.push(nerdFontView, "Nerd Font Glyphs")
-                }
-            }
+                    Repeater {
+                        model: 2
 
-            Row {
-                spacing: 4
+                        Rectangle {
+                            required property int index
 
-                UtilityButton {
-                    iconName: "media/ocr"
-                    label: "OCR"
-                    onClicked: root.runAfterDismiss(() => Quickshell.execDetached(["bash", root._ocrScript]))
-                }
+                            width: 8
+                            height: 8
+                            radius: 4
+                            color: root.page === index ? Colors.md3.primary : Colors.md3.surface_container_highest
 
-                UtilityButton {
-                    iconName: "media/qr-code"
-                    label: "QR Code"
-                    onClicked: nav.push(qrCodeView, "QR Code")
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 120
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                // Bigger than the dot itself: an 8px target
+                                // is a miss waiting to happen.
+                                anchors.margins: -6
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.page = parent.index
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -199,12 +371,14 @@ DismissablePopup {
         Component {
             id: clipboardView
 
-            ClipboardOptions {
-                // Plain dismiss, no delayed action — copying to the
-                // clipboard has no visible-in-capture race to work around
-                // like the color picker/screenshot/record actions do.
-                onEntrySelected: root.dismissRequested()
-                onEscapePressed: root.dismissRequested()
+            ClipboardBoard {
+                ClipboardOptions {
+                    // Plain dismiss, no delayed action — copying to the
+                    // clipboard has no visible-in-capture race to work around
+                    // like the color picker/screenshot/record actions do.
+                    onEntrySelected: root.dismissRequested()
+                    onEscapePressed: root.dismissRequested()
+                }
             }
         }
 
@@ -227,6 +401,90 @@ DismissablePopup {
         }
 
         Component {
+            id: calculatorView
+
+            CalculatorOptions {
+                onEscapePressed: root.dismissRequested()
+            }
+        }
+
+        Component {
+            id: unitsView
+
+            GadgetShell {
+                art: "converter"
+
+                UnitConverterOptions {
+                    onEscapePressed: root.dismissRequested()
+                }
+            }
+        }
+
+        Component {
+            id: currencyView
+
+            GadgetShell {
+                art: "converter"
+
+                CurrencyOptions {
+                    onEscapePressed: root.dismissRequested()
+                }
+            }
+        }
+
+        Component {
+            id: ipView
+
+            GadgetShell {
+                art: "ip"
+
+                IpLocationOptions {}
+            }
+        }
+
+        Component {
+            id: pomodoroView
+
+            PomodoroOptions {
+                onEscapePressed: root.dismissRequested()
+            }
+        }
+
+        Component {
+            id: setlistView
+
+            SetlistOptions {
+                onDismissed: root.dismissRequested()
+            }
+        }
+
+        Component {
+            id: transcriptView
+
+            TranscriptOptions {
+                onDismissed: root.dismissRequested()
+            }
+        }
+
+        Component {
+            id: miningView
+
+            MiningOptions {
+                onEscapePressed: root.dismissRequested()
+                onPickRequested: root.runAfterDismiss(() => Mining.pick())
+                onStartRequested: root.runAfterDismiss(() => Mining.start())
+            }
+        }
+
+        Connections {
+            target: Mining
+
+            function onPicked() {
+                root.openView(miningView, Strings.tr("tools.mining"));
+            }
+        }
+
+        Component {
             id: qrCodeView
 
             QrCodeOptions {
@@ -244,6 +502,8 @@ DismissablePopup {
         signal clicked
 
         property string iconName: ""
+        // Instead of the icon.
+        property string gif: ""
         property string label: ""
 
         readonly property bool hovered: mouseArea.containsMouse
@@ -252,7 +512,7 @@ DismissablePopup {
         implicitWidth: 76
         implicitHeight: 76
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: utilityButton.pressed ? Colors.md3.surface_container_highest : utilityButton.hovered ? Colors.md3.surface_container_high : Colors.md3.surface_container
@@ -270,8 +530,19 @@ DismissablePopup {
 
             Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
+                visible: !utilityButton.gif
                 name: utilityButton.iconName
                 size: 30
+            }
+
+            AnimatedImage {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: !!utilityButton.gif
+                source: utilityButton.gif
+                playing: root.shown && visible
+                height: 42
+                width: 40
+                fillMode: Image.PreserveAspectFit
             }
 
             Text {

@@ -3,11 +3,14 @@ import qs.config
 import qs.services
 import qs.widgets
 
-// "Current" here means this node is Pipewire's actual defaultAudioSink —
+// Strings.tr("media.current") here means this node is Pipewire's actual defaultAudioSink —
 // the one everything's actually playing through right now, not just a
 // preference hint.
 AnchoredPopup {
     id: root
+
+    panelColor: MediaColors.md3.surface
+    panelBorderColor: MediaColors.md3.outline_variant
 
     property real popupContentWidth: 240
 
@@ -21,10 +24,10 @@ AnchoredPopup {
 
         Text {
             width: parent.width - parent.leftPadding - parent.rightPadding
-            text: "Outputs (" + Audio.availableSinks.length + ")"
+            text: Strings.tr("media.outputs") + " (" + Audio.availableSinks.length + ")"
             font.bold: true
             font.pixelSize: 13
-            color: Colors.md3.on_surface
+            color: MediaColors.md3.on_surface
             bottomPadding: 4
         }
 
@@ -43,10 +46,10 @@ AnchoredPopup {
 
                 readonly property bool isCurrent: modelData === Audio.sink
 
-                Rectangle {
+                Gloss {
                     anchors.fill: parent
                     radius: 6
-                    color: mouseArea.containsMouse ? Colors.md3.surface_container_high : "transparent"
+                    color: mouseArea.containsMouse ? MediaColors.md3.surface_container_high : "transparent"
                     Behavior on color {
                         ColorAnimation {
                             duration: 120
@@ -78,15 +81,15 @@ AnchoredPopup {
                     Text {
                         width: parent.width
                         text: entry.modelData.nickname || entry.modelData.description || entry.modelData.name
-                        color: Colors.md3.on_surface
+                        color: MediaColors.md3.on_surface
                         font.pixelSize: 13
                         elide: Text.ElideRight
                     }
 
                     Text {
                         width: parent.width
-                        text: entry.isCurrent ? "Current" : "Available"
-                        color: entry.isCurrent ? Colors.md3.primary : Colors.md3.on_surface_variant
+                        text: entry.isCurrent ? Strings.tr("media.current") : Strings.tr("media.idle")
+                        color: entry.isCurrent ? MediaColors.md3.primary : MediaColors.md3.on_surface_variant
                         font.pixelSize: 11
                     }
                 }

@@ -30,7 +30,7 @@ Item {
     implicitWidth: 96
     implicitHeight: 96
 
-    Rectangle {
+    Gloss {
         anchors.fill: parent
         anchors.margins: 4
         radius: 16

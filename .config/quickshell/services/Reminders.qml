@@ -1,5 +1,6 @@
 pragma Singleton
 
+import qs.config
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -130,7 +131,7 @@ Singleton {
 
         for (const reminder of due) {
             Notifications.notify({
-                appName: "Reminders",
+                appName: Strings.tr("reminders.app"),
                 summary: reminder.title,
                 body: reminder.description,
                 urgency: urgencyToNotificationUrgency(reminder.urgency)

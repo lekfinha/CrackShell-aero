@@ -11,6 +11,9 @@ import qs.widgets
 AnchoredPopup {
     id: root
 
+    panelColor: MediaColors.md3.surface
+    panelBorderColor: MediaColors.md3.outline_variant
+
     property real popupContentWidth: 240
 
     Column {
@@ -23,10 +26,10 @@ AnchoredPopup {
 
         Text {
             width: parent.width - parent.leftPadding - parent.rightPadding
-            text: "Players (" + Media.players.values.length + ")"
+            text: Strings.tr("media.playersCount") + " (" + Media.players.values.length + ")"
             font.bold: true
             font.pixelSize: 13
-            color: Colors.md3.on_surface
+            color: MediaColors.md3.on_surface
             bottomPadding: 4
         }
 
@@ -47,10 +50,10 @@ AnchoredPopup {
                 readonly property bool isActive: modelData === Media.activePlayer
                 readonly property bool isMpd: modelData.dbusName === Media.mpdBusName
 
-                Rectangle {
+                Gloss {
                     anchors.fill: parent
                     radius: 6
-                    color: mouseArea.containsMouse ? Colors.md3.surface_container_high : "transparent"
+                    color: mouseArea.containsMouse ? MediaColors.md3.surface_container_high : "transparent"
                     Behavior on color {
                         ColorAnimation {
                             duration: 120
@@ -116,15 +119,15 @@ AnchoredPopup {
                     Text {
                         width: parent.width
                         text: entry.modelData.identity || entry.modelData.dbusName
-                        color: Colors.md3.on_surface
+                        color: MediaColors.md3.on_surface
                         font.pixelSize: 13
                         elide: Text.ElideRight
                     }
 
                     Text {
                         width: parent.width
-                        text: entry.isActive ? "Active" : "Available"
-                        color: entry.isActive ? Colors.md3.primary : Colors.md3.on_surface_variant
+                        text: entry.isActive ? Strings.tr("media.active") : Strings.tr("media.idle")
+                        color: entry.isActive ? MediaColors.md3.primary : MediaColors.md3.on_surface_variant
                         font.pixelSize: 11
                     }
                 }

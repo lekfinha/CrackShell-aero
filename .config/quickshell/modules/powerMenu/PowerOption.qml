@@ -27,12 +27,12 @@ Item {
     implicitWidth: 160
     implicitHeight: 480
 
-    Rectangle {
+    Gloss {
         id: highlightBg
         anchors.fill: parent
         radius: 12
-        color: Colors.md3.primary
-        opacity: root.highlighted ? 0.12 : 0
+        color: Colors.md3.primary_container
+        opacity: root.highlighted ? 0.6 : 0
 
         Behavior on opacity {
             NumberAnimation {

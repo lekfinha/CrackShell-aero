@@ -1,0 +1,10 @@
+[Unit]
+Description=Rotate GRUB theme for next boot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/grub-theme-rotate
+
+[Install]
+WantedBy=multi-user.target

@@ -25,6 +25,24 @@ QtObject {
         Hyprland.dispatch("hl.dsp.focus({ workspace = " + id + " })");
     }
 
+    // The focused window, as { toplevel, address }.
+    readonly property var activeWindow: {
+        const t = Hyprland.activeToplevel;
+        return t?.wayland && t.address ? {
+            toplevel: t.wayland,
+            address: t.address
+        } : null;
+    }
+
+    // One of windowsFor()'s, wherever it is. Not toplevel.activate(): that is a
+    // request, and Hyprland doesn't always follow it to another workspace.
+    function focusWindow(window) {
+        if (window.address)
+            Hyprland.dispatch('hl.dsp.focus({ window = "address:0x' + window.address.replace(/^0x/, "") + '" })');
+        else
+            window.toplevel?.activate();
+    }
+
     // Freshens data that doesn't auto-update: lastIpcObject (used below for
     // last-focused-window lookup) only updates when explicitly refetched.
     // Called by the facade before the overlay reads representative windows.
@@ -33,7 +51,7 @@ QtObject {
         Hyprland.refreshToplevels();
     }
 
-    // v1 preview data: [{ title, iconName }] for the windows on workspace `id`.
+    // Preview data: [{ title, iconName, toplevel, address }] for the windows on workspace `id`.
     // Hyprland already associates toplevels with their workspace, so no
     // matching against the generic Wayland toplevel manager is needed.
     function windowsFor(id) {
@@ -46,7 +64,9 @@ QtObject {
             const t = ws.toplevels.values[i];
             out.push({
                 title: t.title,
-                iconName: t.wayland?.appId ?? ""
+                iconName: t.wayland?.appId ?? "",
+                toplevel: t.wayland ?? null,
+                address: t.address
             });
         }
         return out;

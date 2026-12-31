@@ -54,8 +54,9 @@ Singleton {
     // already a manual refresh() hookup from the UI's "Refresh" button, so
     // nothing is lost.
     function refresh() {
-        scanProcess.running = false;
-        scanProcess.running = true;
+        // Built here: a bound command still names the old folder while the
+        // change of folder is being announced.
+        scanProcess.exec(["find", root.directory, "-type", "f", "(", "-iname", "*.png", "-o", "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o", "-iname", "*.webp", "-o", "-iname", "*.bmp", ")"]);
     }
 
     Process {
@@ -66,8 +67,6 @@ Singleton {
         // between), so no quoting/escaping to worry about even with spaces
         // in folder names — "(" / "-o" / ")" are just literal tokens find
         // understands.
-        command: ["find", root.directory, "-type", "f", "(", "-iname", "*.png", "-o", "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o", "-iname", "*.webp", "-o", "-iname", "*.bmp", ")"]
-        running: false
 
         stdout: StdioCollector {
             onStreamFinished: {
@@ -80,9 +79,70 @@ Singleton {
         Quickshell.execDetached(["xdg-open", root.directory]);
     }
 
-    function applyWallpaper(path) {
+    // One picture that stays, or a folder to go through. Asked for from here
+    // because the popup with the buttons is gone by the time it's answered.
+    function pickImage() {
+        pick.folder = false;
+        pick.exec(["zenity", "--file-selection", "--title=" + Strings.tr("wall.pickImage"), "--filename=" + root.currentWallpaper, "--file-filter=*.png *.jpg *.jpeg *.webp *.bmp"]);
+    }
+
+    function pickFolder() {
+        pick.folder = true;
+        pick.exec(["zenity", "--file-selection", "--directory", "--title=" + Strings.tr("wall.pickFolder"), "--filename=" + root.directory + "/"]);
+    }
+
+    function picked(path, folder) {
         if (!path)
             return;
-        Quickshell.execDetached(["bash", root.scriptPath, "-w", path, "-d", root.directory]);
+        Settings.wallpaper.slideshow = folder;
+        if (folder)
+            Settings.general.wallpaperDir = path;
+        else
+            root.applyWallpaper(path);
+    }
+
+    Process {
+        id: pick
+
+        property bool folder: false
+
+        stdout: StdioCollector {
+            onStreamFinished: root.picked(text.replace(/\n$/, ""), pick.folder)
+        }
+    }
+
+    // recolor: whether to also re-run matugen for this wallpaper. Defaults
+    // to true, so picking one by hand (or the next/prev keybinds) always
+    // re-themes — only the automatic rotation below opts out.
+    function applyWallpaper(path, recolor) {
+        if (!path)
+            return;
+
+        const args = ["bash", root.scriptPath, "-w", path, "-d", root.directory];
+        if (recolor === false)
+            args.push("-n");
+
+        Quickshell.execDetached(args);
+    }
+
+    // Random rotation, picking from the already-scanned list.
+    //
+    // Only every Nth one re-themes: matugen rewrites every app's colors and,
+    // because one of its outputs is a file Hyprland sources, also triggers a
+    // full Hyprland config reload. Both ends live in config.json now — the
+    // rotation interval and how many changes go by between re-themes — since
+    // how much churn that is worth is a matter of taste and of hardware.
+    readonly property int recolorEvery: Math.max(1, Settings.wallpaper.recolorEvery ?? 10)
+    property int _rotationCount: 0
+
+    Timer {
+        interval: Math.max(1, Settings.wallpaper.rotateSeconds ?? 10) * 1000
+        running: root.count > 0 && (Settings.wallpaper.slideshow ?? true)
+        repeat: true
+        onTriggered: {
+            root._rotationCount += 1;
+            const recolor = root._rotationCount % root.recolorEvery === 0;
+            root.applyWallpaper(root.wallpapers[Math.floor(Math.random() * root.count)], recolor);
+        }
     }
 }

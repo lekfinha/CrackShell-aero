@@ -32,6 +32,12 @@ Singleton {
         }
     }
 
+    // A category or a shortcut in the shell's language: keybinds.json may
+    // carry the text under the language's code, next to the English one.
+    function say(item, key) {
+        return item[Strings.current] ?? item[key] ?? "";
+    }
+
     FileView {
         id: fileView
         path: Qt.resolvedUrl("keybinds.json")

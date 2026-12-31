@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import qs.services
 import qs.widgets
 
 // Volume state is passed in from the caller (ExtraActionsColumn, backed by
@@ -7,6 +8,9 @@ import qs.widgets
 // via volumeChangeRequested; it doesn't own the real value itself.
 AnchoredPopup {
     id: root
+
+    panelColor: MediaColors.md3.surface
+    panelBorderColor: MediaColors.md3.outline_variant
 
     property real volume: 50
     property bool muted: false
@@ -44,7 +48,7 @@ AnchoredPopup {
             width: parent.width - parent.leftPadding - parent.rightPadding
             horizontalAlignment: Text.AlignHCenter
             text: Math.round(root.volume) + "%"
-            color: Colors.md3.on_surface
+            color: MediaColors.md3.on_surface
             font.pixelSize: 12
         }
     }

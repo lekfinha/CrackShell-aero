@@ -163,16 +163,16 @@ PanelWindow {
         }
     }
 
-    Rectangle {
+    GlassPane {
         id: panel
 
         anchors.fill: parent
-        anchors.topMargin: Settings.bar.height + Settings.workspaceOverlay.verticalMargin
-        anchors.bottomMargin: Settings.workspaceOverlay.verticalMargin
+        anchors.topMargin: Settings.barTopInset + Settings.workspaceOverlay.verticalMargin
+        anchors.bottomMargin: Settings.barBottomInset + Settings.workspaceOverlay.verticalMargin
         anchors.leftMargin: Settings.workspaceOverlay.horizontalMargin
         anchors.rightMargin: Settings.workspaceOverlay.horizontalMargin
         radius: 16
-        color: Colors.md3.surface_container
+        tint: Colors.md3.surface_container
 
         MouseArea {
             anchors.fill: parent
@@ -191,7 +191,7 @@ PanelWindow {
             Repeater {
                 model: root.workspaceIds
 
-                delegate: Rectangle {
+                delegate: Gloss {
                     id: tile
 
                     required property int modelData

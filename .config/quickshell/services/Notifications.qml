@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import qs.config
 
 // Central notification service.
 //
@@ -72,6 +73,10 @@ Singleton {
     // -----------------------------------------------------------------
 
     property bool silentMode: false
+
+    // For services/Sounds.qml; not sent for one that asks for no sound or
+    // brings its own.
+    signal arrived(bool urgent)
 
     // Whether the notification center (sidebar) is currently open. Lives
     // here rather than as local state on the bar button or the sidebar
@@ -148,6 +153,7 @@ Singleton {
             urgency: urgency,
             timestamp: Date.now(),
             timeout: opts.timeout !== undefined ? opts.timeout : root.defaultTimeouts[urgency],
+            quiet: opts.quiet ?? false,
             actions: opts.actions || [] // {identifier, text} — display-only for custom notifications, see invokeAction()
             ,
             read: false
@@ -228,6 +234,34 @@ Singleton {
     // Internal
     // -----------------------------------------------------------------
 
+    // "device appeared on /dev/sdb" doesn't say what it is; the kernel does,
+    // until it's unplugged — hence keeping it for the goodbye.
+    property var _drives: ({})
+
+    // One per reading: a FileView pointed at another file still answers with
+    // the first one until the next turn.
+    Component {
+        id: driveModel
+        FileView {
+            blockLoading: true
+            printErrors: false
+        }
+    }
+
+    function _driveModel(text) {
+        const drive = /\/dev\/(sd[a-z]+)/.exec(text)?.[1];
+        if (!drive)
+            return "";
+        const file = driveModel.createObject(root, {
+            path: "/sys/block/" + drive + "/device/model"
+        });
+        const model = file.text().trim();
+        file.destroy();
+        if (model)
+            root._drives[drive] = model;
+        return root._drives[drive] ?? "";
+    }
+
     function _ingestLive(notification) {
         const notifId = "n" + (root._nextId++);
 
@@ -258,16 +292,24 @@ Singleton {
         // default), 0 means "never expire", >0 is an explicit timeout.
         const timeout = notification.expireTimeout === 0 ? 0 : notification.expireTimeout > 0 ? Math.min(notification.expireTimeout * 1000, root.defaultTimeouts[notification.urgency]) : root.defaultTimeouts[notification.urgency];
 
+        // libnotify sends an icon's name where a picture goes, and drawn as a
+        // picture it is a huge icon, or a huge hole when the theme lacks it.
+        // A path there is a real picture. And plenty of apps leave the icon
+        // out and only say who they are.
+        const named = /^image:\/\/icon\/([^\/?][^?]*)/.exec(notification.image)?.[1] ?? "";
+        const icon = notification.appIcon || named || DesktopEntries.heuristicLookup(notification.desktopEntry || notification.appName)?.icon || "";
+
         root._push({
             notifId,
             appName: notification.appName,
-            appIcon: notification.appIcon,
+            appIcon: IconSet.forDevice(notification.summary + " " + notification.body + " " + root._driveModel(notification.body), icon),
             summary: notification.summary,
             body: notification.body,
-            image: notification.image,
+            image: named ? "" : notification.image,
             urgency: notification.urgency,
             timestamp: Date.now(),
             timeout,
+            quiet: !!(notification.hints?.["suppress-sound"] || notification.hints?.["sound-file"] || notification.hints?.["sound-name"]),
             actions,
             read: false
         });
@@ -291,6 +333,8 @@ Singleton {
         }
 
         root.history = kept;
+        if (!record.quiet)
+            root.arrived(record.urgency === NotificationUrgency.Critical);
 
         if (root.silentMode)
             return;

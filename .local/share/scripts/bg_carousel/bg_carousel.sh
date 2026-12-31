@@ -20,14 +20,20 @@ DIRECTION="forward"
 # and applies this file directly (the case the InfoPanel wallpaper tab
 # uses; -f/-b remain for the existing keybind-driven carousel).
 EXPLICIT_FILE=""
+# -n swaps the wallpaper without re-running matugen. Re-theming is the
+# expensive half of this script (it rewrites every app's colors AND makes
+# Hyprland reload its config, since one of matugen's outputs is a file
+# Hyprland sources), so the auto-rotation only asks for it occasionally.
+SKIP_COLORS=0
 
-while getopts "fbw:d:" opt; do
+while getopts "fbnw:d:" opt; do
   case "$opt" in
     f) DIRECTION="forward" ;;
     b) DIRECTION="backward" ;;
+    n) SKIP_COLORS=1 ;;
     w) EXPLICIT_FILE="$OPTARG" ;;
     d) DIR="$OPTARG" ;;
-    *) echo "Usage: $0 [-f | -b] [-w <file>] [-d <dir>]"; exit 1 ;;
+    *) echo "Usage: $0 [-f | -b] [-n] [-w <file>] [-d <dir>]"; exit 1 ;;
   esac
 done
 
@@ -71,10 +77,14 @@ else
     FILE="${FILES[$INDEX]}"
 fi
 
-# Apply wallpaper
-"${CMD2[@]}" 'eDP-1,' "$FILE"
-"${CMD2[@]}" 'HDMI-A-1,' "$FILE"
-"${CMD1[@]}" "$FILE" --source-color-index 0
+# Apply wallpaper. An empty monitor field means "every output" — the names
+# used to be hardcoded here, which silently left any other monitor (and the
+# external one, once its port stopped being HDMI-A-1) without a wallpaper.
+"${CMD2[@]}" ",$FILE"
+
+if [ "$SKIP_COLORS" -eq 0 ]; then
+    "${CMD1[@]}" "$FILE" --source-color-index 0
+fi
 
 # Update the shared wallpaper state
 mkdir -p "$(dirname "$WALLPAPER_STATE")"

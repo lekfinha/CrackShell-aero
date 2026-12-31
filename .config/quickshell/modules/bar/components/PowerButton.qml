@@ -1,5 +1,6 @@
 import Quickshell.Io
 
+import qs.config
 import qs.widgets
 import qs.modules.powerMenu
 
@@ -10,7 +11,7 @@ BarButtonBase {
     id: root
 
     checked: overlay.overlayOpen
-    tooltipText: "Power menu"
+    tooltipText: Strings.tr("bar.power")
 
     onClicked: overlay.toggle()
 

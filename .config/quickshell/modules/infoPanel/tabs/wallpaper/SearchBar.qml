@@ -114,7 +114,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            text: "Search wallpapers..."
+            text: Strings.tr("wall.search")
             color: Colors.md3.on_surface_variant
             visible: searchField.text.length === 0
         }
@@ -155,7 +155,7 @@ Item {
 
             Tooltip {
                 target: clearButton
-                text: "Clear"
+                text: Strings.tr("common.clear")
             }
         }
     }
@@ -168,17 +168,17 @@ Item {
 
         ActionButton {
             iconName: "common/folder-open"
-            tooltipText: "Open folder location"
+            tooltipText: Strings.tr("wallpaper.openFolder")
             onClicked: root.openFolderRequested()
         }
         ActionButton {
             iconName: "common/refresh"
-            tooltipText: "Refresh"
+            tooltipText: Strings.tr("common.refresh")
             onClicked: root.refreshRequested()
         }
         ActionButton {
             iconName: "common/circle-check"
-            tooltipText: "Apply wallpaper"
+            tooltipText: Strings.tr("wallpaper.apply")
             enabled: root.canApply
             onClicked: root.applyRequested()
         }

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.config
 import qs.services
 import qs.widgets
@@ -11,13 +12,17 @@ PanelWindow {
     id: hostWindow
 
     anchors {
-        top: true
+        top: !Settings.barAtBottom
+        bottom: Settings.barAtBottom
         right: true
     }
     implicitHeight: 400
     exclusionMode: ExclusionMode.Ignore
-    margins.top: Settings.bar.height
+    margins.top: Settings.barTopInset
+    margins.bottom: Settings.barBottomInset
     color: "transparent"
+    // Not for a shared screen, see services/Sharing.qml.
+    WlrLayershell.namespace: "quickshell-private"
 
     // SidebarBase's `closed` signal fires only after the close animation
     // finishes (per Widgets_reference.md), so visibility can't just be
@@ -88,7 +93,7 @@ PanelWindow {
                     }
 
                     Text {
-                        text: "Nothing to see here"
+                        text: Strings.tr("notif.empty")
                         color: Colors.md3.on_surface_variant
                         font.pixelSize: 13
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -150,14 +155,14 @@ PanelWindow {
 
                     FooterButton {
                         iconName: "notifications/zzz"
-                        label: "Silent"
+                        label: Strings.tr("notif.silent")
                         active: Notifications.silentMode
                         onClicked: Notifications.toggleSilent()
                     }
 
                     FooterButton {
                         iconName: "notifications/clear"
-                        label: "Clear"
+                        label: Strings.tr("common.clear")
                         buttonEnabled: Notifications.history.length > 0
                         onClicked: Notifications.clearAll()
                     }
@@ -169,7 +174,7 @@ PanelWindow {
     // Small local component — just the pill-shaped icon+label footer
     // button, shared by Silent and Clear so the active/hover/disabled
     // styling only lives in one place.
-    component FooterButton: Rectangle {
+    component FooterButton: Gloss {
         id: btn
 
         property string iconName: ""

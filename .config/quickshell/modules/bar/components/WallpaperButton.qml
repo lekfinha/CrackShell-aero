@@ -10,7 +10,7 @@ BarButtonBase {
     readonly property int wallpaperTabIndex: 0
 
     // The label shown in the button. \n splits it across up to 2 lines.
-    tooltipText: "Change wallpaper"
+    tooltipText: Strings.tr("bar.wallpaper")
 
     // Reflect whether the panel is currently open on this tab, so the
     // button gets BarButtonBase's checked styling for free.

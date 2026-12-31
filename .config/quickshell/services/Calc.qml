@@ -7,9 +7,22 @@ import Quickshell.Io
 // Calc
 // -----
 // Wraps `qalc` (libqalculate's CLI — handles unit conversions, not just
-// arithmetic, for free) for the launcher's "=" mode. One-shot process per
-// evaluation, debounced so a full qalc invocation doesn't fire on every
-// single keystroke while typing an expression.
+// arithmetic, for free). This is THE calculation engine for the whole
+// shell: the launcher's "=" mode, the tools calculator and the unit
+// converter all go through it, so a gadget skin only has to draw keys and
+// hand the expression over. One-shot process per evaluation, debounced so
+// a full qalc invocation doesn't fire on every single keystroke while
+// typing an expression.
+//
+// Two access patterns, deliberately separate:
+//
+// - evaluate()/result/computing/errored: the single debounced slot the
+//   launcher drives. There is only one of these, so only one consumer at
+//   a time can use it.
+// - request(expr, callback): fire-and-forget, one private process per
+//   call. Any number of views can have evaluations in flight at once
+//   without clobbering each other's results — which is what the tools
+//   calculator (display) and the converter (two unit fields) need.
 //
 // Deliberately side-effect-free to read: `computing`/`result`/`errored`
 // are just state, and `resultReady` fires once qalc's output is parsed.
@@ -28,6 +41,94 @@ Singleton {
     property bool errored: false
 
     signal resultReady
+
+    // Trig angle mode, shared by every consumer so the launcher and the
+    // tools calculator can't disagree about what sin(30) means. qalc's own
+    // default is radians.
+    property bool degrees: false
+
+    // Memory register, as a qalc-readable string. Lives on the engine and
+    // not in a view so that two different calculator skins show the same
+    // memory, and so M+ can be computed by the engine itself instead of
+    // reimplementing arithmetic in QML.
+    property string memory: "0"
+
+    // `decimal comma off` is not cosmetic: under a Spanish locale qalc
+    // reads "." as a thousands separator, so "1.5+1" silently evaluated to
+    // 16. Every key pad and every converter field in this shell types a
+    // dot for the decimal point, so the engine has to agree.
+    function _argv(expr) {
+        const args = ["qalc", "-t", "-set", "decimal comma off"];
+        if (root.degrees)
+            args.push("-set", "angle unit degrees");
+        args.push(expr);
+        return args;
+    }
+
+    // One-shot evaluation with its own process, for consumers that can't
+    // share the single evaluate() slot. `callback` receives the trimmed
+    // qalc output, or "" if it produced nothing / had to be killed.
+    function request(expr, callback) {
+        if (!expr || expr.trim().length === 0) {
+            callback("");
+            return;
+        }
+        oneShot.createObject(root, {
+            expression: expr,
+            callback: callback
+        });
+    }
+
+    Component {
+        id: oneShot
+
+        Process {
+            id: proc
+
+            required property string expression
+            required property var callback
+            // Guards against reporting twice when the watchdog fires at
+            // almost the same moment the output arrives.
+            property bool reported: false
+
+            function report(text) {
+                if (proc.reported)
+                    return;
+                proc.reported = true;
+                proc.callback(text);
+                proc.destroy();
+            }
+
+            command: root._argv(proc.expression)
+            running: true
+
+            stdout: StdioCollector {
+                id: oneShotOut
+                onStreamFinished: proc.report(oneShotOut.text.trim())
+            }
+
+            // Drained for the same pipe-deadlock reason as the long-lived
+            // process below.
+            stderr: StdioCollector {}
+
+            // Same ceiling as the shared slot's watchdog: a hung qalc must
+            // not leave a view waiting on a callback forever (and must not
+            // leak this object either).
+            //
+            // Declared as a property, not as a child: Process has no
+            // default property, so a bare Timer here is "Cannot assign to
+            // non-existent default property" and takes the whole config
+            // down with it.
+            property Timer watchdog: Timer {
+                interval: 3000
+                running: true
+                onTriggered: {
+                    proc.running = false;
+                    proc.report("");
+                }
+            }
+        }
+    }
 
     function evaluate(expr) {
         root.expression = expr;
@@ -87,7 +188,7 @@ Singleton {
     }
 
     function _startProcess() {
-        qalcProcess.command = ["qalc", "-t", root.expression];
+        qalcProcess.command = root._argv(root.expression);
         qalcProcess.running = true;
         watchdog.restart();
     }

@@ -93,3 +93,12 @@ hl.gesture({
 	direction = "horizontal",
 	action = "scroll_move",
 })
+
+-- The drawing tablet's mapping, written by the shell's tablet window. dofile
+-- for the same reason as in monitors.lua: it has to be re-read every time.
+local tablet = os.getenv("HOME") .. "/.config/hypr/config/tablet-generated.lua"
+local handle = io.open(tablet, "r")
+if handle then
+	handle:close()
+	dofile(tablet)
+end

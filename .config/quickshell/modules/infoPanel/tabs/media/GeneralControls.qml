@@ -33,7 +33,7 @@ Item {
         PanelIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: Media.shuffle ? "media/shuffle" : "media/shuffle-off"
-            iconSize: 16
+            iconSize: 22
             enabled: Media.available
             onClicked: Media.toggleShuffle()
         }
@@ -41,6 +41,7 @@ Item {
         PanelIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "media/previous"
+            iconSize: 26
             enabled: Media.canGoPrevious
             onClicked: Media.previous()
         }
@@ -50,12 +51,12 @@ Item {
         PanelIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: Media.isPlaying ? "media/pause" : "media/play"
-            iconSize: 24
-            padding: 12
-            color: Colors.md3.on_surface
-            backgroundColor: Colors.md3.surface_container_high
-            hoveredColor: Colors.md3.on_primary
-            hoveredBackgroundColor: Colors.md3.primary
+            iconSize: 36
+            padding: 8
+            color: MediaColors.md3.on_surface
+            backgroundColor: MediaColors.md3.surface_container_high
+            hoveredColor: MediaColors.md3.on_primary
+            hoveredBackgroundColor: MediaColors.md3.primary
             enabled: Media.available
             onClicked: Media.playPause()
         }
@@ -63,6 +64,7 @@ Item {
         PanelIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: "media/next"
+            iconSize: 26
             enabled: Media.canGoNext
             onClicked: Media.next()
         }
@@ -70,7 +72,7 @@ Item {
         PanelIconButton {
             anchors.verticalCenter: parent.verticalCenter
             iconName: root.loopIconNames[Media.loopState] ?? "media/repeat-off"
-            iconSize: 16
+            iconSize: 22
             enabled: Media.available
             onClicked: Media.cycleLoop()
         }

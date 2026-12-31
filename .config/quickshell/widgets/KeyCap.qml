@@ -10,7 +10,7 @@ Item {
     implicitHeight: 22
 
     // Base (the part that sticks out)
-    Rectangle {
+    Gloss {
         anchors {
             left: parent.left
             right: parent.right
@@ -23,7 +23,7 @@ Item {
     }
 
     // Top face
-    Rectangle {
+    Gloss {
         anchors {
             left: parent.left
             right: parent.right

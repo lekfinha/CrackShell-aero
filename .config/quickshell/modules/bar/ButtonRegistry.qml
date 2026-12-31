@@ -49,6 +49,10 @@ Singleton {
         WallpaperButton {}
     }
     Component {
+        id: sharing
+        SharingButton {}
+    }
+    Component {
         id: recording
         RecordingButton {}
     }
@@ -60,6 +64,10 @@ Singleton {
     Component {
         id: miscApps
         MiscAppsButton {}
+    }
+    Component {
+        id: feeds
+        FeedsButton {}
     }
     Component {
         id: controlPanel
@@ -83,9 +91,11 @@ Singleton {
             time: time,
             weather: weather,
             wallpaper: wallpaper,
+            sharing: sharing,
             recording: recording,
             tray: tray,
             miscApps: miscApps,
+            feeds: feeds,
             controlPanel: controlPanel,
             notifications: notifications,
             power: power

@@ -173,12 +173,64 @@ Singleton {
     readonly property string artUrl: cachedArtUrl
     readonly property real length: cachedLength
 
+    // The cover at the size the player actually has, not the size MPRIS
+    // hands out. `mpris:artUrl` is a thumbnail by design — tidal-hifi passes
+    // Chromium's 150x150 temp file, which is unusable full screen — but the
+    // app has already downloaded the real one and leaves it at a fixed path,
+    // 1280x1280, rewritten on every track change.
+    //
+    // That rewriting is why the title is pinned to the end: the path never
+    // changes, and Qt would keep serving the previous track's image out of
+    // its URL cache.
+    readonly property string artUrlLarge: {
+        if (identity === "tidal-hifi")
+            return "file://" + Quickshell.env("HOME") + "/.config/tidal-hifi/current.jpg#" + artRevision;
+        return artUrl;
+    }
+
+    // The fragment that breaks that cache. It ticks twice per track on
+    // purpose: the new title can reach us before the app has finished
+    // writing the new cover, and a single tick would then cache the
+    // previous track's image for good.
+    // ponytail: a FileView watching the mtime would be exact; this is two
+    // image loads instead.
+    property int artRevision: 0
+
+    onTitleChanged: {
+        artRevision++;
+        artSettle.restart();
+    }
+
+    Timer {
+        id: artSettle
+        interval: 1500
+        onTriggered: root.artRevision++
+    }
+
+    readonly property string identity: available ? (activePlayer.identity ?? "") : ""
+
     readonly property bool isPlaying: available && activePlayer.playbackState === MprisPlaybackState.Playing
+
+    // Any player at all, not just the selected one — "is there music in
+    // the room", which is what the visualiser wants to know.
+    readonly property bool anyPlaying: {
+        for (const p of root.players.values) {
+            if (p.playbackState === MprisPlaybackState.Playing)
+                return true;
+        }
+        return false;
+    }
     readonly property bool canGoNext: available && activePlayer.canGoNext
     readonly property bool canGoPrevious: available && activePlayer.canGoPrevious
     readonly property bool canSeek: available && activePlayer.canSeek
 
     readonly property bool shuffle: available && activePlayer.shuffle
+    // "3:07", for the skins.
+    function clock(seconds) {
+        return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+    }
+
+    readonly property bool looping: loopState !== MprisLoopState.None
     readonly property int loopState: available ? activePlayer.loopState : MprisLoopState.None
 
     // --- Position ------------------------------------------------------------
@@ -225,6 +277,13 @@ Singleton {
             activePlayer.previous();
     }
 
+    // Headspace has a stop button where most skins don't; MPRIS has one
+    // too, and a player that doesn't implement it just ignores the call.
+    function stop() {
+        if (available)
+            activePlayer.stop();
+    }
+
     function seek(positionSeconds) {
         // Deliberately not gated on canSeek: if mpd-mpris/Quickshell ever
         // misreports that flag as false, gating here means this becomes a
@@ -235,6 +294,37 @@ Singleton {
         // an unsupported player ignores the assignment harmlessly.
         if (available)
             activePlayer.position = positionSeconds;
+    }
+
+    // Brings the playing app's own window up.
+    //
+    // MPRIS has a Raise() for exactly this, but the players that matter
+    // here don't implement it: tidal-hifi (Electron) reports CanRaise
+    // false, and so does every Chromium-based one. What they do carry is
+    // their pid, right there in the bus name
+    // (org.mpris.MediaPlayer2.chromium.instance16967), and Hyprland takes
+    // a pid: selector — which is an exact match, unlike matching on a
+    // class that several windows of the same browser would share.
+    //
+    // mpd-mpris has neither, correctly: there is no window to raise.
+    readonly property int playerPid: {
+        const match = /\.instance_?(\d+)$/.exec(activePlayer?.dbusName ?? "");
+        return match ? Number(match[1]) : 0;
+    }
+
+    readonly property bool canRaise: available && (activePlayer.canRaise || playerPid > 0)
+
+    function raise() {
+        if (!available)
+            return;
+
+        if (activePlayer.canRaise) {
+            activePlayer.raise();
+            return;
+        }
+
+        if (playerPid > 0)
+            Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ window = "pid:' + playerPid + '" })']);
     }
 
     function toggleShuffle() {

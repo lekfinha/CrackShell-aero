@@ -12,7 +12,7 @@ BarButtonBase {
     readonly property bool loading: Weather.current.tempC === undefined
     property string label: loading ? "--°C" : Weather.current.tempC + "°C"
 
-    tooltipText: loading ? "Loading..." : Weather.current.description
+    tooltipText: loading ? Strings.tr("common.loading") : Weather.current.description
 
     // Reflect whether the panel is currently open on this tab, so the
     // button gets BarButtonBase's checked styling for free.
@@ -29,9 +29,10 @@ BarButtonBase {
         spacing: 4
 
         Icon {
-            name: Weather.current.iconName || "weather/default"
+            name: Weather.current.iconName || "weather/aero/default.png"
             size: 16
-            color: Colors.md3.on_surface
+            // Full-colour artwork — tinting would flatten it to one colour.
+            tint: false
             opacity: loading ? 0.35 : 1
         }
 

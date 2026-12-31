@@ -27,7 +27,7 @@ Item {
     property real rowPadding: 8
     property real iconButtonSize: 28
 
-    Rectangle {
+    Gloss {
         id: background
         anchors.fill: parent
         radius: 16
@@ -80,7 +80,7 @@ Item {
 
         Tooltip {
             target: iconWrap
-            text: Audio.muted ? "Unmute" : "Mute"
+            text: Strings.tr(Audio.muted ? "audio.unmute" : "audio.mute")
         }
 
         // --- percentage ---------------------------------------------------
@@ -130,22 +130,36 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                // No custom mixer UI — pavucontrol already covers
-                // per-app volume, device routing, etc.
-                onClicked: Quickshell.execDetached(["pavucontrol"])
+                onClicked: Audio.openMixer()
             }
         }
 
         Tooltip {
             target: mixerButton
-            text: "Volume mixer"
+            text: Strings.tr("audio.mixer")
+        }
+
+        PanelIconButton {
+            id: skinButton
+            visible: Skins.pack
+            anchors.right: mixerButton.left
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "search/image"
+            iconSize: 16
+            padding: 5
+            onClicked: Settings.skins.volume = Skins.gadgetVolume ? "plain" : "gadget"
+        }
+
+        Tooltip {
+            target: skinButton
+            text: Strings.tr("audio.skin")
         }
 
         // --- slider ---------------------------------------------------------
         Slider {
             id: slider
             anchors.left: percentageText.right
-            anchors.right: mixerButton.left
+            anchors.right: skinButton.left
             anchors.leftMargin: root.rowPadding
             anchors.rightMargin: root.rowPadding
             anchors.verticalCenter: parent.verticalCenter

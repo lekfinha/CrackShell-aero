@@ -21,25 +21,28 @@ Item {
     readonly property string distroGithubUrl: "https://github.com/archlinux"
     readonly property string distroForumsUrl: "https://bbs.archlinux.org/"
 
-    Rectangle {
+    GlassPane {
         anchors.fill: parent
         radius: 16
-        color: Colors.md3.surface_container
+        tint: Colors.md3.surface_container
+        glassOpacity: Aero.cardOpacity
         border.color: Colors.md3.primary
     }
 
     Row {
         id: contentRow
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.margins: 12
         spacing: 16
 
         Image {
             id: distroLogo
             anchors.verticalCenter: parent.verticalCenter
             source: "file://" + root.distroLogoPath
-            width: 160
-            height: 160
+            // Sized to the card, for the same reason ShellSection's logo
+            // is: a fixed 160 overflows a card that happens to be shorter.
+            width: Math.min(160, parent.height)
+            height: width
             fillMode: Image.PreserveAspectFit
         }
 
@@ -54,7 +57,11 @@ Item {
         Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - distroLogo.width - parent.spacing
-            spacing: 36
+            // Was 36. The card lost height when Preferences joined the
+            // column, and this gap alone pushed the title out of the top of
+            // it. Tightening the stack is what makes the content fit; the
+            // logo beside it is already sized to the card.
+            spacing: 12
 
             Text {
                 text: root.distroName

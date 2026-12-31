@@ -1,5 +1,6 @@
 import QtQuick
 
+import qs.config
 import qs.widgets
 import qs.services
 import qs.modules.controlPanel
@@ -31,6 +32,11 @@ BarButtonBase {
         property alias size: icon.size
         readonly property bool hovered: hoverArea.hovered
 
+        // 0..1 draws a staircase of bars instead of the icon; below zero
+        // (the default) leaves the icon alone. Only wifi has a strength to
+        // show, so the other three in this row never set it.
+        property real signalLevel: -1
+
         width: icon.size
         height: icon.size
 
@@ -38,6 +44,15 @@ BarButtonBase {
             id: icon
             name: wrap.iconName
             size: 16
+            visible: wrap.signalLevel < 0
+        }
+
+        SignalBars {
+            anchors.fill: parent
+            anchors.margins: 1
+            visible: wrap.signalLevel >= 0
+            level: wrap.signalLevel
+            color: Colors.md3.on_surface
         }
 
         HoverHandler {
@@ -56,7 +71,7 @@ BarButtonBase {
 
         StateIcon {
             iconName: Audio.currentVolumeIcon
-            status: Audio.muted ? "Muted" : Math.round(Audio.volume) + "%"
+            status: Audio.muted ? Strings.tr("bar.muted") : Math.round(Audio.volume) + "%"
         }
 
         StateIcon {
@@ -68,12 +83,25 @@ BarButtonBase {
 
         StateIcon {
             iconName: Network.currentIcon
-            status: {
+            // Off entirely when the radio is, so the bars don't imply a
+            // link that isn't there; the icon takes over and says so.
+            signalLevel: {
+                // Bars only when the radio is the thing carrying traffic.
+                // Off, or superseded by a cable, and the icon says which.
                 if (!Network.wifiHardwareEnabled || !Network.wifiEnabled)
-                    return "Disabled";
+                    return -1;
+                if (Network.wiredConnected)
+                    return -1;
+                return Network.connectedNetwork ? Network.connectedNetwork.signalStrength : 0;
+            }
+            status: {
+                if (Network.wiredConnected)
+                    return Strings.tr("net.ethernet");
                 if (Network.connectedNetwork)
                     return `${Network.connectedNetwork.name} · ${Math.round(Network.connectedNetwork.signalStrength * 100)}%`;
-                return "Enabled";
+                if (!Network.wifiHardwareEnabled || !Network.wifiEnabled)
+                    return Strings.tr("net.disabled");
+                return Strings.tr("net.enabled");
             }
         }
 
@@ -81,15 +109,16 @@ BarButtonBase {
             iconName: Bluetooth.currentIcon
             status: {
                 if (!Bluetooth.bluetoothEnabled)
-                    return "Disabled";
+                    return Strings.tr("net.disabled");
                 if (Bluetooth.connectedDevice)
                     return Bluetooth.connectedDevice.name;
-                return "Enabled";
+                return Strings.tr("net.enabled");
             }
         }
     }
 
     ControlPanel {
         id: controlPanel
+        onDismissRequested: controlPanel.panelOpen = false
     }
 }

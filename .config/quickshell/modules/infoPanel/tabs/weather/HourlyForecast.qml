@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-
 import qs.config
 import qs.services
 import qs.widgets
@@ -9,37 +8,17 @@ Item {
     id: root
 
     property var hourlyForecast: Weather.hourlyForecast
-    readonly property string lastFetchTimeString: Weather.lastFetchTimeString
-
     readonly property bool loading: !hourlyForecast || hourlyForecast.length === 0
-
-    readonly property var displayForecast: loading ? [
-        {
-            time: "--:--",
-            tempC: "--",
-            iconName: "weather/cloudy"
-        },
-        {
-            time: "--:--",
-            tempC: "--",
-            iconName: "weather/cloudy"
-        },
-        {
-            time: "--:--",
-            tempC: "--",
-            iconName: "weather/cloudy"
-        },
-        {
-            time: "--:--",
-            tempC: "--",
-            iconName: "weather/cloudy"
-        },
-        {
-            time: "--:--",
-            tempC: "--",
-            iconName: "weather/cloudy"
-        }
-    ] : hourlyForecast
+    // One placeholder per real slot, so the strip doesn't re-space itself
+    // when the fetch lands.
+    readonly property var placeholderSlot: ({
+            "time": "--:--",
+            "tempC": "--",
+            "iconName": "weather/aero/default.png"
+        })
+    readonly property var displayForecast: loading ? Array.from({
+            length: Weather.hourlySlots
+        }, () => root.placeholderSlot) : hourlyForecast
 
     Row {
         anchors.fill: parent
@@ -48,14 +27,28 @@ Item {
         Item {
             id: forecastSection
 
-            width: (parent.width - 12 * 2) * root.displayForecast.length / (root.displayForecast.length + 1)
+            width: parent.width
             height: parent.height
 
             Rectangle {
                 anchors.fill: parent
                 radius: 16
-                color: Colors.md3.surface_container
-                border.color: Colors.md3.primary
+                border.color: Aero.glassRim
+                border.width: 1
+
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0
+                        color: Aero.glassTop
+                    }
+
+                    GradientStop {
+                        position: 1
+                        color: Aero.glassBottom
+                    }
+
+                }
+
             }
 
             Row {
@@ -76,10 +69,9 @@ Item {
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-
                                 text: modelData.time
-                                color: Colors.md3.on_surface
-                                font.pixelSize: 20
+                                color: Aero.textBright
+                                font.pixelSize: 17
                                 font.bold: true
                             }
 
@@ -89,150 +81,60 @@ Item {
 
                                 Icon {
                                     anchors.centerIn: parent
-
-                                    name: modelData.iconName || "weather/cloudy"
-                                    size: 48
-                                    color: Colors.md3.on_surface
+                                    name: modelData.iconName || "weather/aero/default.png"
+                                    size: 38
+                                    // Full-colour artwork — tinting would flatten it.
+                                    tint: false
                                     opacity: root.loading ? 0.35 : 1
                                 }
+
                             }
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-
                                 text: modelData.tempC + "°C"
-                                color: Colors.md3.on_surface_variant
-                                font.pixelSize: 18
+                                color: Aero.textMuted
+                                font.pixelSize: 16
                                 opacity: root.loading ? 0.35 : 1
                             }
 
                             Row {
                                 Layout.alignment: Qt.AlignHCenter
-
                                 spacing: 2
 
                                 Icon {
                                     name: "weather/humidity"
-                                    size: 18
+                                    size: 15
                                     color: "#85c1dc"
                                     opacity: root.loading ? 0.35 : 1
                                 }
 
                                 Text {
                                     text: (modelData.humidity || "--") + "%"
-                                    color: Colors.md3.on_surface_variant
-                                    font.pixelSize: 18
+                                    color: Aero.textMuted
+                                    font.pixelSize: 15
                                     opacity: root.loading ? 0.35 : 1
                                 }
+
                             }
+
                         }
 
                         Rectangle {
                             anchors.top: parent.top
                             anchors.bottom: parent.bottom
                             anchors.right: parent.right
-
                             width: 1
                             visible: index < root.displayForecast.length - 1
-                            color: Colors.md3.outline_variant
+                            color: Aero.divider
                         }
+
                     }
+
                 }
-            }
-        }
 
-        Item {
-            id: updateSection
-
-            width: parent.width - forecastSection.width - parent.spacing
-            height: parent.height
-
-            Rectangle {
-                anchors.fill: parent
-                radius: 16
-                color: Colors.md3.surface_container
-                border.color: Colors.md3.primary
             }
 
-            Item {
-                anchors.fill: parent
-                anchors.margins: 8
-
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-
-                        text: "Last updated at\n" + root.lastFetchTimeString
-
-                        color: Colors.md3.on_surface
-                        font.pixelSize: 18
-                        font.bold: true
-                    }
-
-                    Rectangle {
-                        id: refreshButton
-
-                        width: 40
-                        height: 40
-                        radius: width / 2
-
-                        color: mouseArea.containsMouse ? Colors.md3.surface_container_highest : Colors.md3.surface_container
-
-                        Behavior on color {
-                            ColorAnimation {
-                                duration: 150
-                            }
-                        }
-
-                        Icon {
-                            id: refreshIcon
-
-                            anchors.centerIn: parent
-
-                            name: "common/refresh"
-                            size: 28
-                            color: Colors.md3.primary
-
-                            RotationAnimator {
-                                target: refreshIcon
-                                from: 0
-                                to: -360
-                                duration: 1000
-                                loops: Animation.Infinite
-                                running: Weather.loading
-                            }
-
-                            Connections {
-                                target: Weather
-
-                                function onLoadingChanged() {
-                                    if (!Weather.loading)
-                                        refreshIcon.rotation = 0;
-                                }
-                            }
-                        }
-
-                        MouseArea {
-                            id: mouseArea
-
-                            anchors.fill: parent
-
-                            hoverEnabled: true
-                            cursorShape: Weather.loading ? Qt.ArrowCursor : Qt.PointingHandCursor
-
-                            onClicked: {
-                                if (!Weather.loading)
-                                    Weather.refresh();
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 }

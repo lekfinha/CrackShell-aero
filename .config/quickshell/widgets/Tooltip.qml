@@ -67,13 +67,15 @@ PopupWindow {
     // Single edge only (not a combination) — this becomes both the
     // anchor point on target (centered along the other axis) and the
     // direction the popup grows, matching standard tooltip behavior.
-    property int edge: Edges.Bottom
+    // Away from the bar when that's where it hangs from.
+    property int edge: Settings.barAtBottom && (target?.QsWindow.window?.isBar ?? false) ? Edges.Top : Edges.Bottom
     property int edgeMargin: anchorTarget.implicitHeight + 2
     property int showDelay: 800
 
-    property color backgroundColor: Colors.md3.inverse_surface
-    property color textColor: Colors.md3.inverse_on_surface
-    property real radius: 6
+    // Windows 7's, which never followed the theme either.
+    property color backgroundColor: "#ffffff"
+    property color textColor: "#3c3c3c"
+    property real radius: 3
     property real horizontalPadding: 8
     property real verticalPadding: 4
 
@@ -117,7 +119,18 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.backgroundColor
+        border.width: 1
+        border.color: "#767676"
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: root.backgroundColor
+            }
+            GradientStop {
+                position: 1
+                color: Qt.darker(root.backgroundColor, 1.12)
+            }
+        }
     }
 
     Text {

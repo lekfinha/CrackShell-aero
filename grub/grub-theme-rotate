@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+THEMES_DIR=/boot/grub/themes
+mapfile -t themes < <(find "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -exec test -e '{}/theme.txt' \; -print)
+[ ${#themes[@]} -eq 0 ] && exit 0
+next="${themes[RANDOM % ${#themes[@]}]}/theme.txt"
+grep -q '^GRUB_THEME=' /etc/default/grub \
+  && sed -i "s|^GRUB_THEME=.*|GRUB_THEME=\"$next\"|" /etc/default/grub \
+  || echo "GRUB_THEME=\"$next\"" >> /etc/default/grub
+grub-mkconfig -o /boot/grub/grub.cfg

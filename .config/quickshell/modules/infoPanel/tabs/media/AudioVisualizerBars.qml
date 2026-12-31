@@ -12,7 +12,7 @@ Item {
 
     property real barSpacing: 2
     property real maxBarHeight: 90
-    property color barColor: Colors.md3.primary
+    property color barColor: MediaColors.md3.primary
     property real barOpacity: 0.6
     property real cornerRadius: 16
 

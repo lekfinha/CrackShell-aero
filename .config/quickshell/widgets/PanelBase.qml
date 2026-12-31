@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 
 import qs.config
+import qs.widgets
 
 // PanelBase
 // ---------
@@ -28,7 +29,10 @@ Item {
     readonly property alias contentItem: contentContainer
 
     // --- appearance ------------------------------------------------------
-    property color color: Colors.md3.surface
+    // The same tint the bar is built from, not the flat surface colour:
+    // surface is near-black in a dark theme, and translucent near-black
+    // over a blurred backdrop reads as grey plastic rather than glass.
+    property color color: Colors.md3.surface_container
     property color borderColor: Colors.md3.outline_variant
     property real borderWidth: 1
     property real radius: 24
@@ -69,7 +73,9 @@ Item {
     opacity: 0
     scale: closedScale
 
-    Rectangle {
+    // GlassPane rather than a flat Rectangle — `color` is now the tint the
+    // glass is built from, not the colour it paints.
+    GlassPane {
         id: background
         anchors.left: parent.left
         anchors.right: parent.right
@@ -80,7 +86,7 @@ Item {
         anchors.topMargin: root.shadowMarginTop
         anchors.bottomMargin: root.shadowMarginBottom
         radius: root.radius
-        color: root.color
+        tint: root.color
         border.color: root.borderColor
         border.width: root.borderWidth
 

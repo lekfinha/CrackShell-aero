@@ -41,7 +41,7 @@ Item {
     }
 
     // --- header card ------------------------------------------------------
-    Rectangle {
+    Gloss {
         id: header
         anchors.top: parent.top
         anchors.left: parent.left
@@ -96,7 +96,7 @@ Item {
 
             Tooltip {
                 target: statusIcon
-                text: Network.wifiEnabled ? "Disable Wi-Fi" : "Enable Wi-Fi"
+                text: Strings.tr(Network.wifiEnabled ? "wifi.turnOff" : "wifi.turnOn")
             }
 
             // --- label: state, or SSID + signal when connected --------------
@@ -109,12 +109,19 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 color: Colors.md3.on_surface
+                // The cable first, for the same reason the bar shows it
+                // first: while it's plugged in it's the connection, and
+                // NetworkManager still reports the radio as connected, so
+                // asking the radio would describe something that isn't
+                // carrying anything.
                 text: {
+                    if (Network.wiredConnected)
+                        return Strings.tr("net.ethernet");
                     if (!Network.wifiHardwareEnabled || !Network.wifiEnabled)
-                        return "Disabled";
+                        return Strings.tr("net.disabled");
                     if (Network.connectedNetwork)
                         return `${Network.connectedNetwork.name} · ${Math.round(Network.connectedNetwork.signalStrength * 100)}%`;
-                    return "Enabled";
+                    return Strings.tr("net.enabled");
                 }
             }
 
@@ -160,7 +167,7 @@ Item {
 
             Tooltip {
                 target: reloadButton
-                text: "Refresh networks"
+                text: Strings.tr("wifi.refresh")
             }
 
             // --- dropdown toggle (nerd font chevron, right → down) -----------
@@ -204,7 +211,7 @@ Item {
 
             Tooltip {
                 target: dropdownToggle
-                text: root.expanded ? "Hide networks" : "Show networks"
+                text: root.expanded ? Strings.tr("net.hide") : Strings.tr("net.show")
             }
         }
     }
@@ -227,7 +234,7 @@ Item {
             }
         }
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: Colors.md3.surface_container_high

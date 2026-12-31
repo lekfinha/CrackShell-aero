@@ -63,6 +63,27 @@ Singleton {
             backendLoader.item.focus(id);
     }
 
+    readonly property var activeWindow: backendLoader.item?.activeWindow ?? null
+
+    // address -> the last picture taken of that window, for when there is no
+    // live one: Hyprland won't capture a window that is wholly off the screen,
+    // which in the carousel is most of them. In memory only.
+    property var snapshots: ({})
+
+    function keepSnapshot(address, grab) {
+        const next = {};
+        for (const ws of root.workspaces)
+            for (const w of root.windowsFor(ws.id))
+                if (root.snapshots[w.address])
+                    next[w.address] = root.snapshots[w.address];
+        next[address] = grab;
+        root.snapshots = next;
+    }
+
+    function focusWindow(window) {
+        backendLoader.item?.focusWindow?.(window);
+    }
+
     function windowsFor(id) {
         return backendLoader.item?.windowsFor?.(id) ?? [];
     }

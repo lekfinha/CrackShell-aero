@@ -48,7 +48,7 @@ Item {
         }
     }
 
-    Rectangle {
+    Gloss {
         id: header
         anchors.top: parent.top
         anchors.left: parent.left
@@ -104,7 +104,7 @@ Item {
             Repeater {
                 model: root.options
 
-                delegate: Rectangle {
+                delegate: Gloss {
                     id: optionRow
                     required property var modelData
                     required property int index

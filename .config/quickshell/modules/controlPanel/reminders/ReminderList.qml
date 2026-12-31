@@ -35,15 +35,15 @@ Item {
 
             Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                color: Colors.md3.on_surface_variant
+                color: Skins.padInkSoft
                 name: "common/reminder"
                 size: 48
             }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "No reminders yet"
-                color: Colors.md3.on_surface_variant
+                text: Strings.tr("rem.empty")
+                color: Skins.padInkSoft
                 font.pixelSize: 13
             }
         }

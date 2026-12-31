@@ -1,7 +1,8 @@
+import qs.config
 import qs.widgets
 import qs.services
 
 PickerGrid {
     source: Emoji
-    placeholderText: "Search emoji..."
+    placeholderText: Strings.tr("emoji.search")
 }

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 
 import qs.config
+import qs.widgets
 
 // SidebarBase
 // -----------
@@ -111,7 +112,9 @@ Item {
         }
     }
 
-    Rectangle {
+    // GlassPane rather than a flat Rectangle — `color` is now the tint the
+    // glass is built from, not the colour it paints.
+    GlassPane {
         id: background
         anchors.left: parent.left
         anchors.right: parent.right
@@ -122,7 +125,7 @@ Item {
         anchors.topMargin: root.shadowMarginTop
         anchors.bottomMargin: root.shadowMarginBottom
         radius: root.radius
-        color: root.color
+        tint: root.color
         border.color: root.borderColor
         border.width: root.borderWidth
 

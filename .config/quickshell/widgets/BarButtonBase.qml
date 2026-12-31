@@ -139,15 +139,106 @@ Item {
     implicitWidth: Math.max(implicitHeight, (primaryContent ? primaryContent.implicitWidth : 0) + horizontalPadding * 2)
     implicitHeight: Settings.bar.height - 4
 
+    // --- Aero gel ------------------------------------------------------
+    //
+    // Three stacked layers, which is how the original buttons were built:
+    // a translucent tinted body, a bright gloss over its top half with a
+    // hard lower edge, and rims that fake a lit top and a shaded bottom.
+    // The tint still comes from the theme, so these re-colour with the
+    // wallpaper exactly like the bar behind them.
+    //
+    // Slightly less transparent than the bar itself (glassAlpha below) so a
+    // button reads as something sitting ON the glass rather than a hole in
+    // it — the bar is already showing blurred wallpaper through it, and two
+    // fully translucent layers stacked stop being legible.
+    readonly property color glassTint: checked ? checkedBackgroundColor : idleColor
+    readonly property real glassAlpha: checked ? 0.8 : 0.42
+
+    function glass(base, scale) {
+        return Qt.rgba(base.r, base.g, base.b, root.glassAlpha * (scale ?? 1));
+    }
+
     Rectangle {
+        id: body
+
         anchors.fill: parent
         radius: root.radius
-        color: root.checked ? root.checkedBackgroundColor : root.idleColor
 
-        Behavior on color {
-            ColorAnimation {
+        readonly property color upper: Qt.lighter(root.glassTint, 1.3)
+        readonly property color lower: Qt.darker(root.glassTint, 1.12)
+
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: root.glass(body.upper)
+            }
+            GradientStop {
+                position: 1.0
+                color: root.glass(body.lower)
+            }
+        }
+
+        Behavior on opacity {
+            NumberAnimation {
                 duration: 120
             }
+        }
+
+        // The gloss. Its hard bottom edge is the whole trick — fade it out
+        // smoothly instead and the button looks like a soft gradient blob
+        // rather than something with a lit surface.
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: 1
+            height: (parent.height - 2) * 0.5
+
+            topLeftRadius: root.radius
+            topRightRadius: root.radius
+            bottomLeftRadius: 2
+            bottomRightRadius: 2
+
+            opacity: root.hovered ? 1 : 0.82
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 100
+                }
+            }
+
+            gradient: Gradient {
+                GradientStop {
+                    position: 0.0
+                    color: Qt.rgba(1, 1, 1, 0.3)
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Qt.rgba(1, 1, 1, 0.05)
+                }
+            }
+        }
+
+        // Lit top rim and shaded bottom rim. Inset by the radius so they
+        // stop before the pill's curve instead of cutting across it.
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: root.radius / 2
+            anchors.rightMargin: root.radius / 2
+            height: 1
+            color: Qt.rgba(1, 1, 1, 0.42)
+        }
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: root.radius / 2
+            anchors.rightMargin: root.radius / 2
+            height: 1
+            color: Qt.rgba(0, 0, 0, 0.2)
         }
     }
 

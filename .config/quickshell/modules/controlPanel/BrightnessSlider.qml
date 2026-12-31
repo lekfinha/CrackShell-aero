@@ -49,7 +49,7 @@ Item {
             Quickshell.execDetached(["hyprctl", "hyprsunset", "identity"]);
     }
 
-    Rectangle {
+    Gloss {
         id: background
         anchors.fill: parent
         radius: 16
@@ -109,7 +109,7 @@ Item {
             implicitHeight: height
             property bool hovered: blueLightMouse.containsMouse
 
-            Rectangle {
+            Gloss {
                 id: fillLayer
                 anchors.fill: parent
                 radius: width / 2
@@ -157,7 +157,7 @@ Item {
 
         Tooltip {
             target: blueLightButton
-            text: "Blue light filter"
+            text: Strings.tr("display.nightLight")
         }
 
         // --- slider -----------------------------------------------------------

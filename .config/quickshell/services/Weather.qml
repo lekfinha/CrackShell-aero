@@ -38,7 +38,7 @@ Singleton {
     // current_condition itself has no min/max of its own.
     property var current: ({})
 
-    // Up to 5 entries, nearest first: { time ("HH:00"), minTempC, maxTempC,
+    // Up to `hourlySlots` entries, nearest first: { time ("HH:00"), minTempC, maxTempC,
     // weatherCode, iconName, description }.
     //
     // wttr.in's "hourly" data is actually 3-hour steps, not true hourly, so
@@ -48,15 +48,45 @@ Singleton {
     // so hourly and daily entries share the same shape either way.
     property var hourlyForecast: []
 
-    // Up to 5 entries: { dayName, minTempC, maxTempC, weatherCode,
-    // iconName, description }. wttr.in's free API only returns 3 days in
-    // practice, so this will usually have 3 entries even though up to 5 are
-    // requested — slice(0, 5) just takes whatever's actually available.
+    // How many 3-hour slots the strip shows. Seven fills the weather tab's
+    // wider card; five left a third of it empty.
+    readonly property int hourlySlots: 7
+
+    // Up to `dailyDays` entries: { dayName, minTempC, maxTempC, humidity,
+    // weatherCode, iconName }.
+    //
+    // NOT from wttr.in. Its free API only ever returns 3 days, which is why
+    // this used to read "today, Thursday, Friday" and stop. Open-Meteo is
+    // also key-free and returns a week, so the daily strip comes from there
+    // while everything else still comes from wttr.in. wttr's 3 days are
+    // still written here first, so a failed or slow second request degrades
+    // to what the tab showed before rather than to nothing.
     property var dailyForecast: []
+
+    readonly property int dailyDays: 5
+
+    // Filled from wttr.in's nearest_area, so the daily strip is for exactly
+    // the point the rest of the tab describes — resolving the user's
+    // location string twice, against two different gazetteers, is how you
+    // end up with a forecast for a different Santiago.
+    property real latitude: NaN
+    property real longitude: NaN
 
     // ---- Manual refresh --------------------------------------------------
     // Exposed for an on-demand trigger (e.g. a refresh button), separate
     // from the periodic Timer below.
+
+    // wttr.in puts the translation in `lang_<code>` and leaves weatherDesc
+    // in English, so this prefers the former and falls back to the latter —
+    // which is also what happens for a language it doesn't carry.
+    function describe(entry) {
+        if (!entry)
+            return "";
+        const translated = entry["lang_" + Strings.current];
+        if (translated && translated[0] && translated[0].value)
+            return translated[0].value.trim();
+        return entry.weatherDesc && entry.weatherDesc[0] ? entry.weatherDesc[0].value.trim() : "";
+    }
 
     function refresh() {
         loading = true;
@@ -65,11 +95,37 @@ Singleton {
         fetchProcess.running = true;
     }
 
+    // Picked from the place search, as "lat,lon". When it's set it wins over
+    // the typed name: wttr.in resolves names with its own gazetteer, and a
+    // name it reads differently is exactly how you end up looking at the
+    // weather in a town that merely sounds like yours. Coordinates can't be
+    // misread. The name stays in Settings.weather.location for display and
+    // for whoever opens config.json.
+    function setPlace(label, latitude, longitude) {
+        Settings.weather.location = label;
+        Settings.weather.coords = latitude.toFixed(4) + "," + longitude.toFixed(4);
+        refresh();
+    }
+
+    // Typing a name by hand and pressing enter drops back to letting
+    // wttr.in resolve it.
+    function setPlaceByName(name) {
+        Settings.weather.location = name;
+        Settings.weather.coords = "";
+        refresh();
+    }
+
     function buildUrl() {
-        const location = encodeURIComponent(Settings.weather.location);
+        const coords = Settings.weather.coords ?? "";
+        const location = coords.length > 0 ? coords : encodeURIComponent(Settings.weather.location);
         const units = Settings.weather.units === "imperial" ? "u" : Settings.weather.units === "metric" ? "m" : "";
         const unitsParam = units ? "&" + units : "";
-        return "https://wttr.in/" + location + "?format=j1" + unitsParam;
+        // wttr.in will translate the conditions itself given a lang, and
+        // returns them alongside the English ones as `lang_<code>`. Asking
+        // the provider beats keeping a table of its vocabulary in step with
+        // whatever it decides to return.
+        const lang = Strings.current === "en" ? "" : "&lang=" + Strings.current;
+        return "https://wttr.in/" + location + "?format=j1" + unitsParam + lang;
     }
 
     Process {
@@ -147,7 +203,14 @@ Singleton {
         raw = data;
 
         const area = data.nearest_area && data.nearest_area[0];
-        locationName = area ? [area.areaName[0].value, area.country[0].value].filter(Boolean).join(", ") : Settings.weather.location;
+        // With coordinates from the place search, the name the user picked
+        // wins: wttr.in answers with its own nearest known area, which for
+        // the centre of Santiago is the commune of Vitacura — correct, and
+        // not what anybody who typed "Santiago" wants to read.
+        const picked = (Settings.weather.coords ?? "").length > 0;
+        locationName = picked ? Settings.weather.location : (area ? [area.areaName[0].value, area.country[0].value].filter(Boolean).join(", ") : Settings.weather.location);
+        latitude = area ? parseFloat(area.latitude) : NaN;
+        longitude = area ? parseFloat(area.longitude) : NaN;
 
         const days = data.weather || [];
         const todayEntry = days[0];
@@ -169,7 +232,8 @@ Singleton {
                 windDir: cc.winddir16Point || "",
                 weatherCode: code,
                 iconName: iconForCode(code, isDaytime(now, todayAstronomy)),
-                description: cc.weatherDesc && cc.weatherDesc[0] ? cc.weatherDesc[0].value.trim() : ""
+                artName: artForCode(code, isDaytime(now, todayAstronomy)),
+                description: root.describe(cc)
             };
         }
 
@@ -197,12 +261,12 @@ Singleton {
                     humidity: parseInt(h.humidity, 10),
                     weatherCode: code,
                     iconName: iconForCode(code, isDaytime(entryDate, astronomy)),
-                    description: h.weatherDesc && h.weatherDesc[0] ? h.weatherDesc[0].value.trim() : ""
+                    description: root.describe(h)
                 });
             }
         }
 
-        hourlyForecast = allHourly.sort((a, b) => a.dateTime - b.dateTime).filter(entry => entry.dateTime > now2).slice(0, 5).map(entry => ({
+        hourlyForecast = allHourly.sort((a, b) => a.dateTime - b.dateTime).filter(entry => entry.dateTime > now2).slice(0, root.hourlySlots).map(entry => ({
                     time: entry.time,
                     tempC: entry.tempC,
                     humidity: entry.humidity,
@@ -226,15 +290,120 @@ Singleton {
             const astronomy = day.astronomy && day.astronomy[0] ? day.astronomy[0] : null;
 
             return {
-                dayName: Qt.formatDate(parseWttrDate(day.date), "dddd"),
+                dayName: parseWttrDate(day.date).toLocaleDateString(Strings.locale, "dddd"),
                 minTempC: parseFloat(day.mintempC),
                 maxTempC: parseFloat(day.maxtempC),
                 humidity: parseInt(midday.humidity, 10),
                 weatherCode: code,
                 iconName: iconForCode(code, isDaytime(middayDate, astronomy)),
-                description: midday && midday.weatherDesc && midday.weatherDesc[0] ? midday.weatherDesc[0].value.trim() : ""
+                description: root.describe(midday)
             };
         });
+
+        // Now go get the rest of the week.
+        if (!isNaN(latitude) && !isNaN(longitude)) {
+            dailyProcess.running = false;
+            dailyProcess.running = true;
+        }
+    }
+
+    // ---- Daily forecast (Open-Meteo) -----------------------------------
+
+    function buildDailyUrl() {
+        const unit = Settings.weather.units === "imperial" ? "&temperature_unit=fahrenheit" : "";
+        return "https://api.open-meteo.com/v1/forecast?latitude=" + root.latitude + "&longitude=" + root.longitude + "&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean&timezone=auto&forecast_days=" + root.dailyDays + unit;
+    }
+
+    Process {
+        id: dailyProcess
+
+        command: ["curl", "-s", root.buildDailyUrl()]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                // Deliberately silent on failure: dailyForecast already
+                // holds wttr.in's three days by the time this runs, and
+                // replacing a working strip with an error is worse than
+                // showing three days instead of five.
+                try {
+                    root.applyDaily(JSON.parse(text));
+                } catch (e) {}
+            }
+        }
+    }
+
+    function applyDaily(data) {
+        const d = data && data.daily;
+        if (!d || !d.time || d.time.length === 0)
+            return;
+
+        const out = [];
+        for (let i = 0; i < d.time.length; i++) {
+            const code = d.weather_code[i];
+            // Every entry stands for its own midday, so the day/night
+            // variants always resolve to the day one.
+            const category = root.wmoToCategory(code);
+            const variant = (category === "clear" || category === "partly-cloudy") ? "day-" + category : category;
+
+            out.push({
+                dayName: parseWttrDate(d.time[i]).toLocaleDateString(Strings.locale, "dddd"),
+                minTempC: d.temperature_2m_min[i],
+                maxTempC: d.temperature_2m_max[i],
+                humidity: Math.round(d.relative_humidity_2m_mean[i]),
+                weatherCode: code,
+                iconName: "weather/aero/" + variant + ".png"
+            });
+        }
+        dailyForecast = out;
+    }
+
+    // Open-Meteo speaks WMO codes, wttr.in speaks WorldWeatherOnline's —
+    // different numbering for the same sky, so the daily strip needs its
+    // own table onto the same icon categories _codeToIcon maps to.
+    function wmoToCategory(code) {
+        switch (code) {
+        case 0:
+            return "clear";
+        case 1:
+        case 2:
+            return "partly-cloudy";
+        case 3:
+            return "overcast";
+        case 45:
+        case 48:
+            return "fog";
+        case 51:
+        case 53:
+        case 55:
+            return "drizzle";
+        case 56:
+        case 57:
+        case 66:
+        case 67:
+            return "sleet";      // freezing drizzle / freezing rain
+        case 61:
+        case 80:
+            return "sprinkle";   // slight rain / slight showers
+        case 63:
+        case 65:
+        case 81:
+        case 82:
+            return "rain";
+        case 71:
+        case 73:
+        case 75:
+        case 77:
+        case 85:
+        case 86:
+            return "snow";
+        case 95:
+            return "thunderstorm";
+        case 96:
+        case 99:
+            return "hail";       // thunderstorm with hail
+        default:
+            return "default";
+        }
     }
 
     // ---- weatherCode -> bundled icon name -----------------------------
@@ -300,18 +469,42 @@ Singleton {
             395: "thunderstorm"
         })
 
-    // Only clear/partly-cloudy have day-/night- variants (per the actual
-    // SVGs available) — isDay is ignored for every other category, and
-    // also tolerated as undefined by callers that don't care (falls
-    // through to the plain category name).
-    function iconForCode(code, isDay) {
+    // Only clear/partly-cloudy have day-/night- variants — isDay is ignored
+    // for every other category, and also tolerated as undefined by callers
+    // that don't care (falls through to the plain category name).
+    function variantForCode(code, isDay) {
         const category = _codeToIcon[code] || "default";
         const hasDayNightVariant = category === "clear" || category === "partly-cloudy";
-        const variant = hasDayNightVariant && typeof isDay === "boolean" ? (isDay ? "day-" : "night-") + category : category;
-        return "weather/" + variant;
+        return hasDayNightVariant && typeof isDay === "boolean" ? (isDay ? "day-" : "night-") + category : category;
+    }
+
+    // Two renderings of the same condition, same variant name in both sets:
+    //
+    //   aero/ — the small glossy symbol, for the bar and the forecast rows.
+    //   art/  — the big illustration behind the current conditions.
+    //
+    // Both are PNG, and both are full-colour, so every Icon showing one has
+    // to set `tint: false` or it gets flattened to a single theme colour.
+    // The original monochrome SVGs are still in weather/ as a fallback.
+    function iconForCode(code, isDay) {
+        return "weather/aero/" + root.variantForCode(code, isDay) + ".png";
+    }
+
+    function artForCode(code, isDay) {
+        return "weather/art/" + root.variantForCode(code, isDay) + ".png";
     }
 
     // ---- Periodic refresh ------------------------------------------------
+
+    // Changing the language changes the request, so the cached response is
+    // the wrong one from that moment.
+    Connections {
+        target: Strings
+
+        function onCurrentChanged() {
+            root.refresh();
+        }
+    }
 
     Timer {
         interval: 15 * 60 * 1000 // 15 minutes

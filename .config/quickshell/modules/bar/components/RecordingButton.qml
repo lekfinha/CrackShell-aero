@@ -9,7 +9,7 @@ BarButtonBase {
 
     visible: Recording.recording
     checked: popup.open
-    tooltipText: "Recording"
+    tooltipText: Strings.tr("bar.recording")
 
     onClicked: popup.open = !popup.open
     onRightClicked: Recording.stop()
@@ -47,7 +47,7 @@ BarButtonBase {
                 color: Colors.md3.on_surface
             }
 
-            Rectangle {
+            Gloss {
                 id: stopButton
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: stopLabel.implicitWidth + 24
@@ -58,7 +58,7 @@ BarButtonBase {
                 Text {
                     id: stopLabel
                     anchors.centerIn: parent
-                    text: "Stop"
+                    text: Strings.tr("rec.stop")
                     color: Colors.md3.on_surface
                     font.bold: true
                 }

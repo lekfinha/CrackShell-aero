@@ -1,9 +1,12 @@
 import QtQuick
 import qs.config
+import qs.widgets
 
 // Left: current wallpaper filename + icon. Center: pagination (prev arrow /
-// current-total display / next arrow). Pure display + input relay — page
-// state itself is owned by WallpaperGrid, reached here via WallpaperTab.
+// current-total display / next arrow). Right: the gear that opens this tab's
+// own settings. Pure display + input relay — page state itself is owned by
+// WallpaperGrid, and the popup by WallpaperTab (which needs the button as an
+// anchor, hence the alias).
 Item {
     id: root
 
@@ -13,8 +16,13 @@ Item {
     property int currentPage: 0
     property int totalPages: 1
 
+    // The popup lives in WallpaperTab but hangs off this button.
+    readonly property alias settingsButton: gear
+    property bool settingsOpen: false
+
     signal prevRequested
     signal nextRequested
+    signal settingsRequested
 
     Row {
         anchors.left: parent.left
@@ -93,6 +101,39 @@ Item {
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
 
                 onClicked: root.nextRequested()
+            }
+        }
+    }
+
+    Gloss {
+        id: gear
+
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        width: 26
+        height: 26
+        radius: 13
+        color: root.settingsOpen || gearArea.containsMouse ? Colors.md3.surface_container_highest : "transparent"
+
+        Icon {
+            anchors.centerIn: parent
+            name: "common/settings"
+            size: 18
+            color: root.settingsOpen ? Colors.md3.primary : Colors.md3.on_surface_variant
+        }
+
+        MouseArea {
+            id: gearArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.settingsRequested()
+        }
+
+        Behavior on color {
+            ColorAnimation {
+                duration: 150
             }
         }
     }

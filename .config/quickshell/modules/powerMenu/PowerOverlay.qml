@@ -44,32 +44,32 @@ PanelWindow {
     readonly property var options: [
         {
             icon: "power/shutdown",
-            label: "Shutdown",
+            label: Strings.tr("power.shutdown"),
             action: () => Power.shutdown()
         },
         {
             icon: "power/reboot",
-            label: "Reboot",
+            label: Strings.tr("power.reboot"),
             action: () => Power.reboot()
         },
         {
             icon: "power/suspend",
-            label: "Suspend",
+            label: Strings.tr("power.suspend"),
             action: () => Power.suspend()
         },
         {
             icon: "power/hibernate",
-            label: "Hibernate",
+            label: Strings.tr("power.hibernate"),
             action: () => Power.hibernate()
         },
         {
             icon: "power/lock",
-            label: "Lock",
+            label: Strings.tr("power.lock"),
             action: () => Power.lock()
         },
         {
             icon: "power/log-out",
-            label: "Logout",
+            label: Strings.tr("power.logout"),
             action: () => Power.logout()
         }
     ]

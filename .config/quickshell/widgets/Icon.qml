@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.impl
+import Qt5Compat.GraphicalEffects
 import Quickshell
 
 import qs.config
@@ -71,36 +72,79 @@ Item {
     readonly property bool isAppIcon: !isSystemIcon && appId.length > 0
     readonly property bool isBundledIcon: !isSystemIcon && !isAppIcon && name.length > 0
 
+    // What the icon theme has for it, "" when it has nothing. Asked with
+    // `check`, because an unchecked miss is Qt's black and magenta squares.
+    readonly property string _themed: {
+        if (root.isSystemIcon)
+            return root._lookUp(root.systemIcon) || root._lookUp(root.systemIconFallback);
+        if (root.isAppIcon)
+            return root._lookUp(root._resolveAppIconName(root.appId)) || root._lookUp(root.systemIconFallback);
+        return "";
+    }
+
+    // Our own icon instead: the one asked for or, when the theme came up
+    // empty, `name` if there is one and the blank window if not. An appId
+    // without a fallback still draws nothing, as its callers expect.
+    readonly property string _bundled: {
+        if (root.isBundledIcon)
+            return root.name;
+        if (root._themed || (root.isAppIcon && !root.systemIconFallback))
+            return "";
+        return root.isSystemIcon || root.isAppIcon ? root.name || "common/window" : "";
+    }
+
+    function _lookUp(icon) {
+        if (!icon)
+            return "";
+        const path = icon.replace(/^file:\/\//, "");
+        // Some programs name a file instead of an icon (Tidal): ours goes
+        // first if there is one with that name.
+        const installed = path.match(/^\/.*\/(?:pixmaps|icons)\/(?:.*\/)?([^/]+)\.(?:png|svg)$/);
+        return installed && Quickshell.iconPath(installed[1], true) || Quickshell.iconPath(path, true);
+    }
+
+    // A bundled icon that the glossy set covers is drawn from Oxygen's art
+    // instead, hue-rotated rather than tinted. Tinting would flatten it into
+    // a silhouette — the gloss *is* the luminance — while rotating the hue
+    // keeps every highlight and bevel and still follows the wallpaper. It
+    // also keeps the icons different colours from each other, which a tint
+    // toward one accent does not. Achromatic pieces (the chrome disk) don't
+    // move, having no hue to turn, which is correct.
+    readonly property bool isGlossyIcon: _bundled.length > 0 && IconSet.has(_bundled)
+    readonly property bool _muted: IconSet.muted.indexOf(_bundled) >= 0
+
     // Exact match first, fuzzier fallback second — see the appId mode note
     // above for why this doesn't ever guess by returning the raw id back.
     function _resolveAppIconName(id) {
-        if (!id)
+        // The count is only there to ask again once the entries are read:
+        // the lookups below don't say when their answer would change.
+        if (!id || DesktopEntries.applications.values.length === 0)
             return "";
         const entry = DesktopEntries.byId(id) || DesktopEntries.heuristicLookup(id);
         return entry?.icon || "";
     }
 
-    IconImage {
+    // Not IconImage: with an empty source that one searches the whole icon
+    // theme for a nameless icon, 10 ms each, and every glossy icon has one.
+    // It was eight of the ten seconds the shell took to start.
+    ColorImage {
         id: image
         anchors.fill: parent
         visible: status === Image.Ready
 
         source: {
-            if (root.isSystemIcon) {
-                return root.systemIconFallback.length > 0 ? Quickshell.iconPath(root.systemIcon, root.systemIconFallback) : Quickshell.iconPath(root.systemIcon);
-            }
+            if (root._themed)
+                return root._themed;
 
-            if (root.isAppIcon) {
-                const resolved = root._resolveAppIconName(root.appId);
-                if (resolved)
-                    return Quickshell.iconPath(resolved);
-                // Resolution failed — only an explicit fallback renders,
-                // never a guess at the raw appId as an icon name.
-                return root.systemIconFallback.length > 0 ? Quickshell.iconPath(root.systemIconFallback) : "";
+            if (root._bundled && !root.isGlossyIcon) {
+                // A bare name still means .svg (how every bundled icon is
+                // referenced), but a name may carry its own extension —
+                // raster is the realistic format for detailed/skeuomorphic
+                // art, since Qt's SVG renderer ignores filters and most
+                // gradient features, so a glossy SVG renders flat or broken.
+                const file = /\.(svg|png|jpg|jpeg|webp)$/i.test(root._bundled) ? root._bundled : root._bundled + ".svg";
+                return "file://" + Quickshell.shellDir + "/assets/icons/" + file;
             }
-
-            if (root.isBundledIcon)
-                return "file://" + Quickshell.shellDir + "/assets/icons/" + root.name + ".svg";
 
             return "";
         }
@@ -110,6 +154,30 @@ Item {
         fillMode: Image.PreserveAspectFit
         smooth: true
         asynchronous: true
-        color: root.tint && root.isBundledIcon ? root.color : "transparent"
+        color: root.tint && root._bundled ? root.color : "transparent"
+    }
+
+    // A plain Image, apart from the tintable one above, to feed the effect below.
+    // Never drawn itself — an invisible source item is the documented way to
+    // feed an effect.
+    Image {
+        id: glossy
+        anchors.fill: parent
+        visible: false
+        source: root.isGlossyIcon ? IconSet.pathFor(root._bundled) : ""
+        sourceSize.width: width * 2
+        sourceSize.height: height * 2
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+        asynchronous: true
+    }
+
+    HueSaturation {
+        anchors.fill: parent
+        source: glossy
+        visible: root.isGlossyIcon && glossy.status === Image.Ready
+        hue: IconSet.isStandIn(root._bundled) ? 0 : IconSet.hueShift
+        saturation: root._muted ? -1 : 0
+        opacity: root._muted ? 0.6 : 1
     }
 }

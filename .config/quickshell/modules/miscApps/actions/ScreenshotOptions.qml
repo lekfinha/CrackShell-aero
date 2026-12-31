@@ -14,19 +14,19 @@ Column {
 
     ScreenshotOption {
         iconName: "common/monitor"
-        label: "Screen"
+        label: Strings.tr("shot.screen")
         onClicked: root.optionSelected("hyprshot -m output")
     }
 
     ScreenshotOption {
         iconName: "common/window"
-        label: "Window"
+        label: Strings.tr("shot.window")
         onClicked: root.optionSelected("hyprshot -m window")
     }
 
     ScreenshotOption {
         iconName: "common/selection"
-        label: "Region"
+        label: Strings.tr("shot.region")
         onClicked: root.optionSelected("hyprshot -m region")
     }
 
@@ -43,7 +43,7 @@ Column {
         implicitWidth: 160
         implicitHeight: 36
 
-        Rectangle {
+        Gloss {
             anchors.fill: parent
             radius: 16
             color: option.hovered ? Colors.md3.surface_container_highest : Colors.md3.surface_container

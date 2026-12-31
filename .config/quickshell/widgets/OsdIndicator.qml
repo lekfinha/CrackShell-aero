@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import qs.widgets
 
 // OSD card — two layouts depending on `mode`:
 //   "level"   — icon, percentage, and a rounded progress bar (volume,
@@ -57,13 +58,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    Rectangle {
+    GlassPane {
         id: card
         width: root.cardWidth
         implicitHeight: content.implicitHeight + root._padding * 2
         height: implicitHeight
         radius: 16
-        color: Colors.md3.surface_container
+        tint: Colors.md3.surface_container
         border.width: 1
         border.color: Colors.md3.outline_variant
 
@@ -110,13 +111,13 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     height: root._barHeight
 
-                    Rectangle {
+                    Gloss {
                         anchors.fill: parent
                         radius: height / 2
                         color: Colors.md3.surface_container_high
                     }
 
-                    Rectangle {
+                    Gloss {
                         width: parent.width * Math.max(0, Math.min(100, root.value)) / 100
                         height: parent.height
                         radius: height / 2
@@ -148,7 +149,7 @@ Item {
             // ---- boolean: solid on/off state bar (not a fill level —
             // there's nothing to fill for a boolean, the whole bar just
             // switches color) ----
-            Rectangle {
+            Gloss {
                 visible: root.mode === "boolean"
                 width: parent.width
                 height: root._barHeight

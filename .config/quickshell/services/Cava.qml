@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import qs.config
 import Quickshell.Io
 import qs.services
 
@@ -32,7 +33,11 @@ Singleton {
     // background) — which renderer MusicTab should show. Doesn't affect
     // this file's own behavior at all; just forwarded state so both
     // renderers can exist side by side and the tab picks one.
-    property string mode: "ring"
+    // "ring", "bars", or anything else for neither — "none" by default now
+    // that the media tab's background is meant to carry a MilkDrop preset
+    // instead. Both renderers stay in the tree, so this is one word away
+    // from coming back.
+    property string mode: Settings.media.spectrum
 
     readonly property int barCount: 32
     property var bars: [] // length barCount once running, each 0..1

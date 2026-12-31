@@ -5,7 +5,7 @@ import qs.services
 // Radial cava visualizer — draws CavaService.bars as line segments
 // arranged in a ring. innerRadius is a plain property, not something this
 // component derives on its own — the caller (MusicTab) is expected to set
-// it just outside ArtworkVisualizer's own outline ring, so this component
+// it just clear of the square cover, so this component
 // doesn't need to know anything about artwork sizing to stay correctly
 // positioned around it.
 //
@@ -21,7 +21,7 @@ Item {
     property real innerRadius: 90
     property real maxBarLength: 45
     property real barWidth: 8
-    property color barColor: Colors.md3.primary
+    property color barColor: MediaColors.md3.primary
 
     // Animation state
     property var displayBars: []

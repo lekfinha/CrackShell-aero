@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=CrackShell Aero
+Comment=Old application icons over the Windows 7 theme: drop a PNG named like the app's Icon= in 256x256/apps
+Inherits=Win7-plasma5up-scalable-icontheme-blackysgate.de,breeze,hicolor
+Directories=256x256/apps
+
+[256x256/apps]
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Applications

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
+import qs.config
 import qs.widgets
 
 // DismissablePopup
@@ -78,6 +79,11 @@ PanelWindow {
     default property alias content: panel.contentChildren
     readonly property alias panel: panel
 
+    // The popup's own surface, forwarded so a caller can theme the chrome
+    // and its contents from the same palette.
+    property alias panelColor: panel.color
+    property alias panelBorderColor: panel.borderColor
+
     // --- target-relative positioning ------------------------------------------------------
     // The item this popup should appear relative to (typically the bar
     // button that opens it). Optional — leave unset and drive
@@ -89,17 +95,29 @@ PanelWindow {
     property real screenMargin: 4
     property bool dim: false
 
+    // Keeps a card positioned by hand on the screen and off the bar, however
+    // tall it grows while it's open.
+    function clampY(y) {
+        return Math.max(Settings.barTopInset + screenMargin, Math.min(y, root.height - Settings.barBottomInset - panel.implicitHeight - screenMargin));
+    }
+
     function repositionToTarget() {
         if (!target)
             return;
         var pos = target.mapToGlobal(0, 0);
+        // A layer surface has no idea where on the screen it is, so "global"
+        // is relative to the bar's own corner. Same thing on a top bar; on a
+        // bottom one everything has to move down, and open upwards.
+        const fromBottomBar = Settings.barAtBottom && (target.QsWindow.window?.isBar ?? false);
+        if (fromBottomBar)
+            pos.y += root.screen.height - Settings.barExtent;
         var tw = target.width;
         var th = target.height;
         var pw = panel.implicitWidth;
         var ph = panel.implicitHeight;
         var x, y;
 
-        switch (edge) {
+        switch (fromBottomBar && edge === Qt.BottomEdge ? Qt.TopEdge : edge) {
         case Qt.TopEdge:
             x = pos.x + (tw - pw) / 2;
             y = pos.y - ph - edgeMargin;
@@ -216,6 +234,7 @@ PanelWindow {
     PanelBase {
         id: panel
         panelOpen: root.open
+        transformOrigin: Settings.barAtBottom ? Item.Bottom : Item.Top
         onClosed: root.shown = false
 
         // If content size changes while open (e.g. async-loaded content

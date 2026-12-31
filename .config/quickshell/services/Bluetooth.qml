@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 
 // Thin wrapper around Quickshell's Bluetooth module (BlueZ backend).
 // Mirrors Network.qml's shape: default adapter, overall status icon,
@@ -38,9 +39,72 @@ Singleton {
         return [...devices].sort((a, b) => rank(a) - rank(b));
     }
 
+    // BlueZ refuses to power an adapter that rfkill has blocked (Plasma's
+    // switch and airplane mode both leave it that way, across reboots), so
+    // the block has to go first.
     function toggleBluetoothEnabled() {
-        if (adapter)
+        if (!adapter)
+            return;
+        if (adapter.state === BluetoothAdapterState.Blocked)
+            unblock.running = true;
+        else
             adapter.enabled = !adapter.enabled;
+    }
+
+    Process {
+        id: unblock
+        command: ["rfkill", "unblock", "bluetooth"]
+        onExited: powerOnTimer.restart()
+    }
+
+    // BlueZ takes a moment to notice, and may power it on by itself.
+    Timer {
+        id: powerOnTimer
+        interval: 800
+        onTriggered: if (root.adapter && !root.adapter.enabled)
+            root.adapter.enabled = true
+    }
+
+    // What clicking a device in the list does: disconnect it, connect it,
+    // or pair it first if it's new.
+    property BluetoothDevice pairingDevice: null
+
+    function activateDevice(device) {
+        if (device.connected) {
+            device.disconnect();
+        } else if (device.paired) {
+            device.connect();
+        } else if (!pairingDevice && adapter) {
+            // Unless the adapter is pairable the key isn't kept, and the
+            // pairing is gone the moment it succeeds.
+            adapter.pairable = true;
+            pairingDevice = device;
+            device.pair();
+        }
+    }
+
+    Connections {
+        target: root.pairingDevice
+        function onPairingChanged() {
+            if (!root.pairingDevice.pairing)
+                pairedTimer.restart();
+        }
+    }
+
+    // `bonded` can arrive just after `pairing` ends.
+    Timer {
+        id: pairedTimer
+        interval: 1000
+        onTriggered: {
+            const device = root.pairingDevice;
+            root.pairingDevice = null;
+            if (root.adapter)
+                root.adapter.pairable = false;
+            if (device?.bonded) {
+                device.trusted = true;
+                device.connect();
+            }
+        }
     }
 
     function setScanning(enabled) {

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.widgets
 import qs.config
 import qs.modules.infoPanel
@@ -11,9 +12,9 @@ BarButtonBase {
     readonly property int aboutTabIndex: 2
 
     // The label shown in the button. \n splits it across up to 2 lines.
-    property string label: "Calde\nCrack"
+    property string label: Quickshell.env("USER") || "user"
 
-    tooltipText: "About"
+    tooltipText: Strings.tr("bar.about")
 
     // Reflect whether the panel is currently open on this tab, so the
     // button gets BarButtonBase's checked styling for free.

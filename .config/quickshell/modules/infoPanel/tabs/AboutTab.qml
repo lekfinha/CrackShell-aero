@@ -2,9 +2,14 @@ import QtQuick
 import "about"
 
 // About tab layout: left section (profile/system info) takes a fixed
-// proportion of the width; the remaining space is split into two stacked
-// sections (distro info on top, shell info below). Each section's actual
-// content lives in about/ — this file only owns sizing/positioning.
+// proportion of the width; the remaining space is split between the distro
+// and shell cards. Each section's content lives in about/ — this file only
+// owns sizing and position.
+//
+// The shell-wide preferences used to be a third card down here, which is
+// also why the other two were clipped: they were splitting what was left
+// of a fixed height. They live behind the panel's corner button now —
+// they were never about this tab.
 Item {
     id: root
 

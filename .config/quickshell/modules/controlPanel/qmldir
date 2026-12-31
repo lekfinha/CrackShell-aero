@@ -1,6 +1,8 @@
 BluetoothSection 1.0 BluetoothSection.qml
 BrightnessSlider 1.0 BrightnessSlider.qml
 ControlPanel 1.0 ControlPanel.qml
+NetworkUsageMeter 1.0 NetworkUsageMeter.qml
 RemindersSection 1.0 RemindersSection.qml
+VolumeGadget 1.0 VolumeGadget.qml
 VolumeSlider 1.0 VolumeSlider.qml
 WifiSection 1.0 WifiSection.qml
